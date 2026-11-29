@@ -270,6 +270,13 @@ try {
     ok((await get('/diagnostics/')).status === 404 && !home.includes('/diagnostics/') && !(await (await get('/sitemap.xml')).text()).includes('/diagnostics/'), 'diagnostika: admin o‘chirsa sahifa va havolalar yo‘qoladi');
     await post('/admin/api/settings', { diag_on: 'yes', diag_cities: '', diag_urgent_on: 'yes', diag_table: 'yes', diag_round: '' }, A);
     ok((await get('/diagnostics/')).status === 200 && (await (await get('/')).text()).includes('/diagnostics/'), 'diagnostika: qayta yoqiladi'); }
+  { const w1 = await (await get('/warranty/')).text();
+    ok(w1.includes('asl ehtiyot qismlar') && w1.includes('id="w-auth"'), 'ehtiyot qismlar: standart holatda ko‘rinadi');
+    await post('/admin/api/settings', { parts_on: 'no' }, A);
+    const w2 = await (await get('/warranty/')).text(), h2 = await (await get('/')).text(), w2ru = await (await get('/ru/warranty/')).text(), w2en = await (await get('/en/warranty/')).text();
+    ok(!/ehtiyot qism/i.test(w2) && !w2.includes('id="w-auth"') && w2.includes('Kafolat va sifat nazorati') && !/ehtiyot qismga|Ehtiyot qismlar</.test(h2) && !/запчаст/i.test(w2ru) && !/genuine|spare/i.test(w2en), 'ehtiyot qismlar: admin o‘chirsa 3 tilda yashiriladi');
+    await post('/admin/api/settings', { parts_on: 'yes' }, A);
+    ok((await (await get('/warranty/')).text()).includes('asl ehtiyot qismlar'), 'ehtiyot qismlar: qayta yoqiladi'); }
   ok((await (await get(`/api/warranty/${cr4.code}`)).json()).months === 12 && (await (await get('/en/warranty/')).text()).includes('12-month warranty'), 'kafolat muddati admin sozlamasidan');
   await wh({ message_id: 5, from, chat: { id: 7771, type: 'private' }, text: `/kafolat ${cr4.code}` });
   await new Promise((r) => setTimeout(r, 300));

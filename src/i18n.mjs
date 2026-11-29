@@ -13,6 +13,7 @@ import { content12 } from './content12.mjs';
 import { content13 } from './content13.mjs';
 import { content14 } from './content14.mjs';
 import { content15 } from './content15.mjs';
+import { applyNoParts } from './noparts.mjs';
 
 export const LANGS = ['uz', 'ru', 'en'];
 
@@ -54,6 +55,7 @@ function fill(obj, vars) {
 export function texts(lang, cfg, overrides = {}) {
   const t = structuredClone(baseTexts(lang));
   for (const [k, v] of Object.entries(overrides)) setPath(t, k, v);
+  if (cfg.partsOn === false) applyNoParts(t, lang);
   return fill(t, { brand: cfg.brand, city: cfg.city[lang], hours: cfg.responseHours, wm: cfg.warrantyMonths || 3, pm: cfg.partsMonths || 12 });
 }
 

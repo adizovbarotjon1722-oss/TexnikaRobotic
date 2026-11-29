@@ -64,8 +64,8 @@ const fileCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 
 const SETTING_KEYS = ['brand', 'engineerName', 'phone', 'whatsapp', 'telegram', 'email', 'city_uz', 'city_ru', 'city_en', 'responseHours', 'domain',
   'company_legal', 'company_address', 'company_inn', 'company_bank', 'company_account', 'company_mfo', 'googleVerify', 'yandexVerify', 'admin_tg_ids', 'warrantyMonths', 'partsMonths', 'phoneMode',
   'diag_base', 'diag_free_km', 'diag_per_km', 'diag_max_km', 'diag_hours', 'diag_hour_price', 'diag_urgent_pct', 'diag_credit',
-  'diag_on', 'diag_table', 'diag_urgent_on', 'diag_remote', 'diag_round', 'diag_cities'];
-const DIAG_FLAGS = ['diag_credit', 'diag_on', 'diag_table', 'diag_urgent_on', 'diag_remote'];
+  'diag_on', 'diag_table', 'diag_urgent_on', 'diag_remote', 'diag_round', 'diag_cities', 'parts_on'];
+const DIAG_FLAGS = ['parts_on', 'diag_credit', 'diag_on', 'diag_table', 'diag_urgent_on', 'diag_remote'];
 const EXTRA_KEYS = SETTING_KEYS.slice(11);
 const HOME_SECTIONS = ['why', 'directions', 'monitoring', 'training', 'team', 'trust'];
 let BOT_USERNAME = '';
@@ -92,6 +92,7 @@ function cfg() {
   const n = (k, d) => { const x = parseInt(c[k], 10); return Number.isFinite(x) && x >= 0 ? x : d; };
   c.diag = { base: n('diag_base', 400000), freeKm: n('diag_free_km', 30), perKm: n('diag_per_km', 3500), maxKm: n('diag_max_km', 600), hours: n('diag_hours', 2) || 2, hourPrice: n('diag_hour_price', 150000), urgentPct: n('diag_urgent_pct', 50), credit: c.diag_credit !== 'no',
     on: c.diag_on !== 'no', table: c.diag_table !== 'no', urgentOn: c.diag_urgent_on !== 'no', remote: c.diag_remote !== 'no', round: Math.max(1, n('diag_round', 10000) || 10000), cities: parseDiagCities(c.diag_cities) };
+  c.partsOn = c.parts_on !== 'no';
   c.botUsername = BOT_USERNAME;
   // Admin yuklagan bosh sahifa videosi (bo'lmasa standart video)
   const hv = heroOf();

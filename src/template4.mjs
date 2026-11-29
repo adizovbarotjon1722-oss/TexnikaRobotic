@@ -40,7 +40,7 @@ export function homeWarranty(t, lang, cfg, mode) {
     <div class="wrap">
       <div class="sec-head-row">${secHead(w.eyebrow, w.title, w.homeLead, 'w-title', '', 'stamp')}<a class="btn btn-ghost" href="${link(lang, mode, 'warranty/')}">${esc(w.more)}${icon('arrow')}</a></div>
       <div class="w-grid">
-        <ul class="pillars">${w.pillars.map((x, i) => `<li class="pillar reveal p-${esc(x.k)}"><span class="pl-n">0${i + 1}</span>${icon(x.k === 'auth' ? 'qr' : x.k === 'qual' ? 'probe' : 'shield')}<h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></li>`).join('')}</ul>
+        <ul class="pillars${w.pillars.length === 2 ? ' pillars-2' : ''}">${w.pillars.map((x, i) => `<li class="pillar reveal p-${esc(x.k)}"><span class="pl-n">0${i + 1}</span>${icon(x.k === 'auth' ? 'qr' : x.k === 'qual' ? 'probe' : 'shield')}<h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></li>`).join('')}</ul>
         <div class="w-side reveal"><div class="seal" aria-hidden="true"><svg viewBox="0 0 160 160"><circle class="sl-o" cx="80" cy="80" r="72"/><circle class="sl-i" cx="80" cy="80" r="58"/><path id="sl-arc" class="sl-arc" d="M80 80m-64 0a64 64 0 1 1 128 0a64 64 0 1 1-128 0"/><text class="sl-t"><textPath href="#sl-arc">${esc(`${w.stamp} · ${cfg.brand.toUpperCase()} · ${w.stamp} · `)}</textPath></text><text class="sl-big" x="80" y="88" text-anchor="middle">${esc(w.stampSub)}</text></svg></div>${wCheck(t, lang, mode)}</div>
       </div>
     </div>
@@ -132,21 +132,22 @@ export function renderPlc(lang, t, cfg, { cases = [] } = {}, ver) {
 export function renderWarranty(lang, t, cfg, ver) {
   const w = t.warranty;
   const sub = 'warranty/';
+  const pk = (k) => w.pillars.find((x) => x.k === k) || { title: w.eyebrow };
   const list = (items, ic, cls = '') => `<ul class="w-list${cls}">${items.map((x) => `<li>${icon(ic)}<span>${esc(x)}</span></li>`).join('')}</ul>`;
   const body = `<main id="main">
   <section class="page-hero w-hero"><div class="hero-bg" aria-hidden="true"><div class="grid"></div></div>
     <div class="wrap w-hero-in"><div><p class="eyebrow">${esc(w.eyebrow)}</p><h1>${esc(w.title)}</h1><p class="lead">${esc(w.lead)}</p></div>${sart('stamp').replace('class="sa sa-stamp"', 'class="sa sa-stamp sa-xl"')}</div>
   </section>
   <section class="section section-tight"><div class="wrap">
-    <ul class="pillars">${w.pillars.map((x, i) => `<li class="pillar reveal p-${esc(x.k)}"><span class="pl-n">0${i + 1}</span>${icon(x.k === 'auth' ? 'qr' : x.k === 'qual' ? 'probe' : 'shield')}<h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></li>`).join('')}</ul>
+    <ul class="pillars${w.pillars.length === 2 ? ' pillars-2' : ''}">${w.pillars.map((x, i) => `<li class="pillar reveal p-${esc(x.k)}"><span class="pl-n">0${i + 1}</span>${icon(x.k === 'auth' ? 'qr' : x.k === 'qual' ? 'probe' : 'shield')}<h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></li>`).join('')}</ul>
   </div></section>
   <section class="section section-alt" aria-labelledby="w-terms"><div class="wrap w-cols">
     <div class="reveal">${secHead(w.eyebrow, w.termsTitle, '', 'w-terms', '', 'stamp')}${list(w.terms, 'check')}</div>
     <div class="reveal w-not"><h3>${esc(w.notTitle)}</h3>${list(w.not, 'x', ' w-list-not')}</div>
   </div></section>
-  <section class="section" aria-labelledby="w-auth"><div class="wrap w-cols">
-    <div class="reveal">${secHead(w.pillars[0].title, w.authTitle, '', 'w-auth', '', 'magnifier')}${list(w.auth, 'qr')}</div>
-    <div class="reveal">${secHead(w.pillars[1].title, w.qualTitle, '', 'w-qual', '', 'clip')}<ol class="w-qc">${w.qual.map((x, i) => `<li><span>${String(i + 1).padStart(2, '0')}</span>${esc(x)}<i aria-hidden="true">${icon('check')}</i></li>`).join('')}</ol></div>
+  <section class="section"${w.auth.length ? ' aria-labelledby="w-auth"' : ''}><div class="wrap ${w.auth.length ? 'w-cols' : 'w-one'}">
+    ${w.auth.length ? `<div class="reveal">${secHead(pk('auth').title, w.authTitle, '', 'w-auth', '', 'magnifier')}${list(w.auth, 'qr')}</div>` : ''}
+    <div class="reveal">${secHead(pk('qual').title, w.qualTitle, '', 'w-qual', '', 'clip')}<ol class="w-qc">${w.qual.map((x, i) => `<li><span>${String(i + 1).padStart(2, '0')}</span>${esc(x)}<i aria-hidden="true">${icon('check')}</i></li>`).join('')}</ol></div>
   </div></section>
   <section class="section section-alt" id="claim" aria-labelledby="w-claim"><div class="wrap w-cols">
     <div class="reveal">${secHead(w.eyebrow, w.claimTitle, '', 'w-claim', '', 'conveyor')}<ol class="steps steps-3">${w.claim.map((s, i) => `<li class="step"><span class="step-n">0${i + 1}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join('')}</ol></div>
