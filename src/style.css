@@ -2517,6 +2517,7 @@ h2 { font-weight: 600; letter-spacing: -0.015em; line-height: 1.15; }
 .dg-list .ic { width: 18px; height: 18px; margin-top: 2px; color: var(--ok); }
 .dg-rules .ic { color: var(--steel); }
 .dg-mid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.dg-one { display: grid; gap: 32px; max-width: 820px; }
 .dg-tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
 .dg-tbl { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .dg-tbl th, .dg-tbl td { padding: 11px 16px; text-align: left; border-top: 1px solid var(--line); white-space: nowrap; }

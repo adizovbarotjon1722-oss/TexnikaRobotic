@@ -1032,18 +1032,19 @@
       if (k > num('max')) { out.textContent = '—'; note.textContent = d.far; cur.price = ''; f.classList.add('is-far'); return; }
       f.classList.remove('is-far');
       var p = num('base') + Math.max(0, k - num('free')) * num('per');
-      if (urg.checked) p *= 1 + num('urg') / 100;
-      p = Math.ceil(p / 10000) * 10000;
+      if (urg && urg.checked) p *= 1 + num('urg') / 100;
+      var r = num('round') || 10000;
+      p = Math.ceil(p / r) * r;
       cur.price = fmtN(p) + ' ' + d.sum;
       out.textContent = cur.price; note.textContent = noteTxt;
     }
-    [city, km, urg].forEach(function (el) { el.addEventListener('input', calc); el.addEventListener('change', calc); });
+    [city, km, urg].forEach(function (el) { if (!el) return; el.addEventListener('input', calc); el.addEventListener('change', calc); });
     f.addEventListener('submit', function (e) { e.preventDefault(); });
     var order = f.querySelector('.dg-order');
     if (order) order.addEventListener('click', function () {
       var svc = app.querySelector('#f-service'), msg = app.querySelector('#f-message');
       if (svc) { for (var i = 0; i < svc.options.length; i++) if (svc.options[i].text === d.svc) svc.selectedIndex = i; }
-      if (msg && !msg.value.trim()) msg.value = d.msg.replace('{place}', cur.name).replace('{km}', cur.km).replace('{price}', cur.price || '—') + (urg.checked ? ' ' + d.urgl + '.' : '');
+      if (msg && !msg.value.trim()) msg.value = d.msg.replace('{place}', cur.name).replace('{km}', cur.km).replace('{price}', cur.price || '—') + (urg && urg.checked ? ' ' + d.urgl + '.' : '');
     });
     calc();
   }

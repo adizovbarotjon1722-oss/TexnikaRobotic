@@ -259,7 +259,17 @@ try {
     const dg2 = await (await get('/diagnostics/')).text();
     ok(dg2.includes('500\u00a0000 so‘m') && dg2.includes('1\u00a0850\u00a0000 so‘m') && !dg2.includes('class="dg-credit"'), 'diagnostika: narx admin sozlamasidan');
     await post('/admin/api/settings', { diag_base: '', diag_per_km: '', diag_credit: 'yes' }, A);
-    ok((await (await get('/sitemap.xml')).text()).includes('/diagnostics/'), 'diagnostika: sitemapda'); }
+    ok((await (await get('/sitemap.xml')).text()).includes('/diagnostics/'), 'diagnostika: sitemapda');
+    const sg = await (await get('/admin/api/settings', A)).json();
+    ok(sg.diag_cities_default.includes('Samarqand | Самарканд | Samarkand = 300'), 'diagnostika: admin uchun standart shaharlar');
+    await post('/admin/api/settings', { diag_cities: 'Toshkent = 0\nGuliston | Гулистан | Gulistan = 120\nnoto‘g‘ri qator', diag_urgent_on: 'no', diag_table: 'no', diag_round: '50000' }, A);
+    const dg3 = await (await get('/diagnostics/')).text(), dg3ru = await (await get('/ru/diagnostics/')).text();
+    ok(dg3.includes('data-name="Guliston"') && !dg3.includes('Samarqand') && dg3ru.includes('data-name="Гулистан"') && !dg3.includes('id="dg-urgent"') && !dg3.includes('class="dg-tbl"') && dg3.includes('data-round="50000"'), 'diagnostika: shaharlar, shoshilinch, jadval va yaxlitlash sozlamasi');
+    await post('/admin/api/settings', { diag_on: 'no' }, A);
+    const home = await (await get('/')).text();
+    ok((await get('/diagnostics/')).status === 404 && !home.includes('/diagnostics/') && !(await (await get('/sitemap.xml')).text()).includes('/diagnostics/'), 'diagnostika: admin o‘chirsa sahifa va havolalar yo‘qoladi');
+    await post('/admin/api/settings', { diag_on: 'yes', diag_cities: '', diag_urgent_on: 'yes', diag_table: 'yes', diag_round: '' }, A);
+    ok((await get('/diagnostics/')).status === 200 && (await (await get('/')).text()).includes('/diagnostics/'), 'diagnostika: qayta yoqiladi'); }
   ok((await (await get(`/api/warranty/${cr4.code}`)).json()).months === 12 && (await (await get('/en/warranty/')).text()).includes('12-month warranty'), 'kafolat muddati admin sozlamasidan');
   await wh({ message_id: 5, from, chat: { id: 7771, type: 'private' }, text: `/kafolat ${cr4.code}` });
   await new Promise((r) => setTimeout(r, 300));

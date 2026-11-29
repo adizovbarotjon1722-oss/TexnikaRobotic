@@ -30,6 +30,7 @@ import { createTeam, listTeam, feedbackSummary, listFeedbackPublic } from './tea
 import { renderSupport } from '../src/template5.mjs';
 import { track, stats } from './analytics.mjs';
 import { texts, flatten, baseTexts, LANGS } from '../src/i18n.mjs';
+import { DIAG_CITIES } from '../src/content15.mjs';
 import { renderHome, renderPortfolioList, renderPortfolioItem, renderTrack, renderAcademyList, renderAcademyCourse, render404, url as pageUrl, esc } from '../src/template.mjs';
 import { md } from './md.mjs';
 
@@ -47,10 +48,24 @@ const firstPw = ensureAdminPassword();
 if (firstPw) console.log(`\n  ADMIN PAROL (bir marta ko'rsatiladi, saqlab qo'ying): ${firstPw}\n  Kirish: /admin\n`);
 
 /* ---------- Sozlamalar va matnlar ---------- */
+// Diagnostika shaharlari: har qatorda "Nomi uz | Nomi ru | Nomi en = km". Bo'sh bo'lsa standart ro'yxat.
+function parseDiagCities(txt) {
+  const out = [];
+  for (const line of String(txt || '').split(/\r?\n/)) {
+    const m = line.match(/^(.+?)\s*=\s*(\d{1,4})\s*$/);
+    if (!m) continue;
+    const names = m[1].split('|').map((x) => x.trim()).filter(Boolean).slice(0, 3);
+    if (names.length) out.push({ names, km: parseInt(m[2], 10) });
+  }
+  return out.length ? out.slice(0, 60) : null;
+}
+const diagCitiesDefault = () => DIAG_CITIES.map(([k, km]) => `${LANGS.map((l) => baseTexts(l).diag.cities[k]).join(' | ')} = ${km}`).join('\n');
 const fileCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
 const SETTING_KEYS = ['brand', 'engineerName', 'phone', 'whatsapp', 'telegram', 'email', 'city_uz', 'city_ru', 'city_en', 'responseHours', 'domain',
   'company_legal', 'company_address', 'company_inn', 'company_bank', 'company_account', 'company_mfo', 'googleVerify', 'yandexVerify', 'admin_tg_ids', 'warrantyMonths', 'partsMonths', 'phoneMode',
-  'diag_base', 'diag_free_km', 'diag_per_km', 'diag_max_km', 'diag_hours', 'diag_hour_price', 'diag_urgent_pct', 'diag_credit'];
+  'diag_base', 'diag_free_km', 'diag_per_km', 'diag_max_km', 'diag_hours', 'diag_hour_price', 'diag_urgent_pct', 'diag_credit',
+  'diag_on', 'diag_table', 'diag_urgent_on', 'diag_remote', 'diag_round', 'diag_cities'];
+const DIAG_FLAGS = ['diag_credit', 'diag_on', 'diag_table', 'diag_urgent_on', 'diag_remote'];
 const EXTRA_KEYS = SETTING_KEYS.slice(11);
 const HOME_SECTIONS = ['why', 'directions', 'monitoring', 'training', 'team', 'trust'];
 let BOT_USERNAME = '';
@@ -75,7 +90,8 @@ function cfg() {
   c.phoneOpen = c.phoneMode !== 'lock';
   // Diagnostika chaqiruvi narxi (so'm): admin → Sozlamalar. Bo'sh bo'lsa standart qiymatlar.
   const n = (k, d) => { const x = parseInt(c[k], 10); return Number.isFinite(x) && x >= 0 ? x : d; };
-  c.diag = { base: n('diag_base', 400000), freeKm: n('diag_free_km', 30), perKm: n('diag_per_km', 3500), maxKm: n('diag_max_km', 600), hours: n('diag_hours', 2) || 2, hourPrice: n('diag_hour_price', 150000), urgentPct: n('diag_urgent_pct', 50), credit: c.diag_credit !== 'no' };
+  c.diag = { base: n('diag_base', 400000), freeKm: n('diag_free_km', 30), perKm: n('diag_per_km', 3500), maxKm: n('diag_max_km', 600), hours: n('diag_hours', 2) || 2, hourPrice: n('diag_hour_price', 150000), urgentPct: n('diag_urgent_pct', 50), credit: c.diag_credit !== 'no',
+    on: c.diag_on !== 'no', table: c.diag_table !== 'no', urgentOn: c.diag_urgent_on !== 'no', remote: c.diag_remote !== 'no', round: Math.max(1, n('diag_round', 10000) || 10000), cities: parseDiagCities(c.diag_cities) };
   c.botUsername = BOT_USERNAME;
   // Admin yuklagan bosh sahifa videosi (bo'lmasa standart video)
   const hv = heroOf();
@@ -90,7 +106,7 @@ function overrides(lang) {
   }
   return overridesCache[lang];
 }
-const T = (lang) => texts(lang, cfg(), overrides(lang));
+const T = (lang) => { const c = cfg(); const t = texts(lang, c, overrides(lang)); if (!c.diag.on) delete t.diag; return t; };
 
 /* ---------- Statik fayllar (xotirada) ---------- */
 const MIME = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };
@@ -208,7 +224,7 @@ function routePage(req, res, p) {
     if (out) return html(res, out);
   }
   if (p === '/warranty/') return html(res, renderWarranty(lang, t, c, VER));
-  if (p === '/diagnostics/') return html(res, renderDiagnostics(lang, t, c, VER));
+  if (p === '/diagnostics/' && t.diag) return html(res, renderDiagnostics(lang, t, c, VER));
   if (p === '/support/') return html(res, renderSupport(lang, t, c, VER));
   if (p === '/portfolio/') return html(res, renderPortfolioList(lang, t, c, listPortfolio(), VER));
   if ((mm = p.match(/^\/portfolio\/([a-z0-9-]{1,80})\/$/))) {
@@ -233,7 +249,7 @@ function routePage(req, res, p) {
 
 function sitemap(res) {
   const c = cfg();
-  const subs = ['', 'services/', ...LP_SLUGS.map((x) => `services/${x}/`), ...LP_CITIES.map((x) => `services/city/${x}/`), 'academy/', 'monitoring/', 'robots/', 'documents/', 'team/', 'plc/', 'warranty/', 'diagnostics/', 'support/', 'portfolio/', 'videos/', 'manuals/', 'track/', ...ops.sitemapPaths(), ...listPortfolio().filter((p) => !p.sample).map((p) => `portfolio/${p.slug}/`), ...listCourses().map((x) => `academy/${x.slug}/`)];
+  const subs = ['', 'services/', ...LP_SLUGS.map((x) => `services/${x}/`), ...LP_CITIES.map((x) => `services/city/${x}/`), 'academy/', 'monitoring/', 'robots/', 'documents/', 'team/', 'plc/', 'warranty/', ...(cfg().diag.on ? ['diagnostics/'] : []), 'support/', 'portfolio/', 'videos/', 'manuals/', 'track/', ...ops.sitemapPaths(), ...listPortfolio().filter((p) => !p.sample).map((p) => `portfolio/${p.slug}/`), ...listCourses().map((x) => `academy/${x.slug}/`)];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${subs.flatMap((s) => LANGS.map((l) => `  <url><loc>${esc(c.domain + pageUrl(l, s))}</loc><lastmod>${now().slice(0, 10)}</lastmod>${LANGS.map((a) => `<xhtml:link rel="alternate" hreflang="${a}" href="${esc(c.domain + pageUrl(a, s))}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${esc(c.domain + pageUrl('uz', s))}"/></url>`)).join('\n')}\n</urlset>\n`;
   send(res, 200, xml, MIME['.xml'], { 'Cache-Control': 'public, max-age=3600' });
 }
@@ -678,13 +694,13 @@ async function adminApi(req, res, p, sess) {
   /* Sozlamalar */
   if (p === '/settings' && method === 'GET') {
     const c = cfg();
-    return json(res, 200, { brand: c.brand, engineerName: c.engineerName, phone: c.phone, whatsapp: c.whatsapp, telegram: c.telegram, email: c.email, city_uz: c.city.uz, city_ru: c.city.ru, city_en: c.city.en, responseHours: c.responseHours, domain: c.domain, ...Object.fromEntries(EXTRA_KEYS.map((k) => [k, getSetting(k, '')])), botUsername: BOT_USERNAME });
+    return json(res, 200, { brand: c.brand, engineerName: c.engineerName, phone: c.phone, whatsapp: c.whatsapp, telegram: c.telegram, email: c.email, city_uz: c.city.uz, city_ru: c.city.ru, city_en: c.city.en, responseHours: c.responseHours, domain: c.domain, ...Object.fromEntries(EXTRA_KEYS.map((k) => [k, getSetting(k, '')])), diag_cities_default: diagCitiesDefault(), botUsername: BOT_USERNAME });
   }
   if (p === '/settings' && method === 'POST') {
     const b = await readJson(req);
     for (const k of SETTING_KEYS) {
       if (!(k in b)) continue;
-      let v = clean(b[k], 200);
+      let v = clean(b[k], k === 'diag_cities' ? 4000 : 200);
       if (k === 'whatsapp') v = v.replace(/\D/g, '');
       if (k === 'telegram') v = v.replace(/^@/, '').replace(/[^A-Za-z0-9_]/g, '');
       if (k === 'responseHours') v = String(Math.min(Math.max(parseInt(v, 10) || 2, 1), 72));
@@ -693,8 +709,9 @@ async function adminApi(req, res, p, sess) {
       if (k === 'googleVerify' || k === 'yandexVerify') v = v.split(/[\s,]+/).map((x) => x.replace(/[^A-Za-z0-9_.-]/g, '')).filter(Boolean).join(', ');
       if (k === 'warrantyMonths' || k === 'partsMonths') v = v ? String(Math.min(Math.max(parseInt(v, 10) || 3, 1), 60)) : '';
       if (k === 'phoneMode') v = v === 'lock' ? 'lock' : 'open';
-      if (k.startsWith('diag_') && k !== 'diag_credit') v = v === '' ? '' : String(Math.min(Math.max(parseInt(v.replace(/\D/g, ''), 10) || 0, 0), 1e9));
-      if (k === 'diag_credit') v = v === 'no' ? 'no' : 'yes';
+      if (k === 'diag_cities') { const pc = parseDiagCities(v); v = !pc || v.trim() === diagCitiesDefault() ? '' : pc.map((x) => `${x.names.join(' | ')} = ${x.km}`).join('\n'); }
+      else if (DIAG_FLAGS.includes(k)) v = v === 'no' ? 'no' : 'yes';
+      else if (k.startsWith('diag_')) v = v === '' ? '' : String(Math.min(Math.max(parseInt(v.replace(/\D/g, ''), 10) || 0, 0), 1e9));
       if (k === 'admin_tg_ids') v = v.split(/[\s,]+/).filter((x) => /^-?\d{3,20}$/.test(x)).join(',');
       setSetting(k, v);
     }

@@ -25,7 +25,7 @@ export function hubSection(t, lang, mode) {
   const h = t.hub;
   return `<section class="hub" id="sections" aria-labelledby="hub-title"><div class="wrap">
     <div class="hub-head"><p class="eyebrow">${esc(h.eyebrow)}</p><h2 id="hub-title">${esc(h.title)}</h2></div>
-    <ul class="hub-grid">${Object.keys(HUB).map((k) => `<li><a class="cell c-${k}" href="${hubHref(lang, mode, k)}" data-ev="hub_${k}">${sart(HUB[k][2])}<span class="cell-t">${esc(hubItem(t, k)[0])}</span><span class="cell-d">${esc(hubItem(t, k)[1])}</span>${icon('arrow', 'ic cell-a')}</a></li>`).join('')}</ul>
+    <ul class="hub-grid">${Object.keys(HUB).filter((k) => k !== 'diagnostics' || t.diag).map((k) => `<li><a class="cell c-${k}" href="${hubHref(lang, mode, k)}" data-ev="hub_${k}">${sart(HUB[k][2])}<span class="cell-t">${esc(hubItem(t, k)[0])}</span><span class="cell-d">${esc(hubItem(t, k)[1])}</span>${icon('arrow', 'ic cell-a')}</a></li>`).join('')}</ul>
   </div></section>`;
 }
 
@@ -33,7 +33,7 @@ export function hubSection(t, lang, mode) {
 export function megaMenu(t, lang, mode) {
   const h = t.hub;
   return `<details class="mega" id="mega"><summary class="btn btn-sm btn-ghost">${icon('menu')}<span>${esc(h.menu)}</span></summary>
-    <div class="mega-panel"><div class="wrap"><ul class="mega-grid">${Object.keys(HUB).map((k) => `<li><a href="${hubHref(lang, mode, k)}" data-ev="mega_${k}">${sart(HUB[k][2])}<span><b>${esc(hubItem(t, k)[0])}</b><small>${esc(hubItem(t, k)[1])}</small></span></a></li>`).join('')}</ul></div></div>
+    <div class="mega-panel"><div class="wrap"><ul class="mega-grid">${Object.keys(HUB).filter((k) => k !== 'diagnostics' || t.diag).map((k) => `<li><a href="${hubHref(lang, mode, k)}" data-ev="mega_${k}">${sart(HUB[k][2])}<span><b>${esc(hubItem(t, k)[0])}</b><small>${esc(hubItem(t, k)[1])}</small></span></a></li>`).join('')}</ul></div></div>
   </details>`;
 }
 
