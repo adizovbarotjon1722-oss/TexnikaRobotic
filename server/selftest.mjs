@@ -252,6 +252,14 @@ try {
   ok(wd.status === 'active' && wd.months === 3 && Math.abs(Date.parse(wd.until) - exp.getTime()) < 3 * 864e5 && wd.days > 85, 'kafolat: bajarilgan ishga 3 oy');
   ok((await (await get(`/api/track/${cr4.code}`)).json()).warranty?.status === 'active', 'ariza holatida kafolat muddati');
   await post('/admin/api/settings', { warrantyMonths: '12' }, A);
+  { const dg = await (await get('/diagnostics/')).text();
+    ok(dg.includes('id="dg-calc"') && dg.includes('400\u00a0000 so‘m') && dg.includes('1\u00a0350\u00a0000 so‘m') && dg.includes('Kelishiladi') && dg.includes('"@type":"Service"'), 'diagnostika: narx masofaga qarab (Toshkent, Samarqand, uzoq joy)');
+    ok((await get('/ru/diagnostics/')).status === 200 && (await (await get('/en/diagnostics/')).text()).includes('On-site diagnostics'), 'diagnostika: 3 tilda');
+    await post('/admin/api/settings', { diag_base: '500000', diag_per_km: '5000', diag_credit: 'no' }, A);
+    const dg2 = await (await get('/diagnostics/')).text();
+    ok(dg2.includes('500\u00a0000 so‘m') && dg2.includes('1\u00a0850\u00a0000 so‘m') && !dg2.includes('class="dg-credit"'), 'diagnostika: narx admin sozlamasidan');
+    await post('/admin/api/settings', { diag_base: '', diag_per_km: '', diag_credit: 'yes' }, A);
+    ok((await (await get('/sitemap.xml')).text()).includes('/diagnostics/'), 'diagnostika: sitemapda'); }
   ok((await (await get(`/api/warranty/${cr4.code}`)).json()).months === 12 && (await (await get('/en/warranty/')).text()).includes('12-month warranty'), 'kafolat muddati admin sozlamasidan');
   await wh({ message_id: 5, from, chat: { id: 7771, type: 'private' }, text: `/kafolat ${cr4.code}` });
   await new Promise((r) => setTimeout(r, 300));

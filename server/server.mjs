@@ -22,6 +22,7 @@ import { createMedia } from './media.mjs';
 import { renderVideos } from '../src/template6.mjs';
 import { renderAccount2, renderManuals } from '../src/template10.mjs';
 import { renderPlc, renderWarranty } from '../src/template4.mjs';
+import { renderDiagnostics } from '../src/template11.mjs';
 import { renderMonitoring } from '../src/template7.mjs';
 import { renderTeam, renderService } from '../src/template8.mjs';
 import { renderLpHub, renderLpService, renderLpCity, LP_SLUGS, LP_CITIES } from '../src/template9.mjs';
@@ -48,7 +49,8 @@ if (firstPw) console.log(`\n  ADMIN PAROL (bir marta ko'rsatiladi, saqlab qo'yin
 /* ---------- Sozlamalar va matnlar ---------- */
 const fileCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
 const SETTING_KEYS = ['brand', 'engineerName', 'phone', 'whatsapp', 'telegram', 'email', 'city_uz', 'city_ru', 'city_en', 'responseHours', 'domain',
-  'company_legal', 'company_address', 'company_inn', 'company_bank', 'company_account', 'company_mfo', 'googleVerify', 'yandexVerify', 'admin_tg_ids', 'warrantyMonths', 'partsMonths', 'phoneMode'];
+  'company_legal', 'company_address', 'company_inn', 'company_bank', 'company_account', 'company_mfo', 'googleVerify', 'yandexVerify', 'admin_tg_ids', 'warrantyMonths', 'partsMonths', 'phoneMode',
+  'diag_base', 'diag_free_km', 'diag_per_km', 'diag_max_km', 'diag_hours', 'diag_hour_price', 'diag_urgent_pct', 'diag_credit'];
 const EXTRA_KEYS = SETTING_KEYS.slice(11);
 const HOME_SECTIONS = ['why', 'directions', 'monitoring', 'training', 'team', 'trust'];
 let BOT_USERNAME = '';
@@ -71,6 +73,9 @@ function cfg() {
   c.warrantyMonths = parseInt(c.warrantyMonths, 10) || fileCfg.warrantyMonths || 3;
   c.partsMonths = parseInt(c.partsMonths, 10) || fileCfg.partsMonths || 12;
   c.phoneOpen = c.phoneMode !== 'lock';
+  // Diagnostika chaqiruvi narxi (so'm): admin → Sozlamalar. Bo'sh bo'lsa standart qiymatlar.
+  const n = (k, d) => { const x = parseInt(c[k], 10); return Number.isFinite(x) && x >= 0 ? x : d; };
+  c.diag = { base: n('diag_base', 400000), freeKm: n('diag_free_km', 30), perKm: n('diag_per_km', 3500), maxKm: n('diag_max_km', 600), hours: n('diag_hours', 2) || 2, hourPrice: n('diag_hour_price', 150000), urgentPct: n('diag_urgent_pct', 50), credit: c.diag_credit !== 'no' };
   c.botUsername = BOT_USERNAME;
   // Admin yuklagan bosh sahifa videosi (bo'lmasa standart video)
   const hv = heroOf();
@@ -203,6 +208,7 @@ function routePage(req, res, p) {
     if (out) return html(res, out);
   }
   if (p === '/warranty/') return html(res, renderWarranty(lang, t, c, VER));
+  if (p === '/diagnostics/') return html(res, renderDiagnostics(lang, t, c, VER));
   if (p === '/support/') return html(res, renderSupport(lang, t, c, VER));
   if (p === '/portfolio/') return html(res, renderPortfolioList(lang, t, c, listPortfolio(), VER));
   if ((mm = p.match(/^\/portfolio\/([a-z0-9-]{1,80})\/$/))) {
@@ -227,7 +233,7 @@ function routePage(req, res, p) {
 
 function sitemap(res) {
   const c = cfg();
-  const subs = ['', 'services/', ...LP_SLUGS.map((x) => `services/${x}/`), ...LP_CITIES.map((x) => `services/city/${x}/`), 'academy/', 'monitoring/', 'robots/', 'documents/', 'team/', 'plc/', 'warranty/', 'support/', 'portfolio/', 'videos/', 'manuals/', 'track/', ...ops.sitemapPaths(), ...listPortfolio().filter((p) => !p.sample).map((p) => `portfolio/${p.slug}/`), ...listCourses().map((x) => `academy/${x.slug}/`)];
+  const subs = ['', 'services/', ...LP_SLUGS.map((x) => `services/${x}/`), ...LP_CITIES.map((x) => `services/city/${x}/`), 'academy/', 'monitoring/', 'robots/', 'documents/', 'team/', 'plc/', 'warranty/', 'diagnostics/', 'support/', 'portfolio/', 'videos/', 'manuals/', 'track/', ...ops.sitemapPaths(), ...listPortfolio().filter((p) => !p.sample).map((p) => `portfolio/${p.slug}/`), ...listCourses().map((x) => `academy/${x.slug}/`)];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${subs.flatMap((s) => LANGS.map((l) => `  <url><loc>${esc(c.domain + pageUrl(l, s))}</loc><lastmod>${now().slice(0, 10)}</lastmod>${LANGS.map((a) => `<xhtml:link rel="alternate" hreflang="${a}" href="${esc(c.domain + pageUrl(a, s))}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${esc(c.domain + pageUrl('uz', s))}"/></url>`)).join('\n')}\n</urlset>\n`;
   send(res, 200, xml, MIME['.xml'], { 'Cache-Control': 'public, max-age=3600' });
 }
@@ -687,6 +693,8 @@ async function adminApi(req, res, p, sess) {
       if (k === 'googleVerify' || k === 'yandexVerify') v = v.split(/[\s,]+/).map((x) => x.replace(/[^A-Za-z0-9_.-]/g, '')).filter(Boolean).join(', ');
       if (k === 'warrantyMonths' || k === 'partsMonths') v = v ? String(Math.min(Math.max(parseInt(v, 10) || 3, 1), 60)) : '';
       if (k === 'phoneMode') v = v === 'lock' ? 'lock' : 'open';
+      if (k.startsWith('diag_') && k !== 'diag_credit') v = v === '' ? '' : String(Math.min(Math.max(parseInt(v.replace(/\D/g, ''), 10) || 0, 0), 1e9));
+      if (k === 'diag_credit') v = v === 'no' ? 'no' : 'yes';
       if (k === 'admin_tg_ids') v = v.split(/[\s,]+/).filter((x) => /^-?\d{3,20}$/.test(x)).join(',');
       setSetting(k, v);
     }

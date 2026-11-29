@@ -177,6 +177,7 @@
     initLedTool(app);
     initDowntime(app);
     initWarranty(app);
+    initDiag(app);
     initLangSwitch(app);
   }
 
@@ -1011,6 +1012,40 @@
       }
       api('GET', '/api/warranty/' + encodeURIComponent(code)).then(function (r) { render(r.status, r.data); }, function () { render(0); });
     });
+  }
+
+  /* ---------- Diagnostika chaqiruvi narxi ---------- */
+  function initDiag(app) {
+    var f = app.querySelector('#dg-calc');
+    if (!f) return;
+    var d = f.dataset, num = function (k) { return parseInt(d[k], 10) || 0; };
+    var city = f.querySelector('#dg-city'), kmW = f.querySelector('#dg-km-wrap'), km = f.querySelector('#dg-km'), urg = f.querySelector('#dg-urgent');
+    var out = f.querySelector('#dg-price'), note = f.querySelector('#dg-note'), noteTxt = note.textContent;
+    var fmtN = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); };
+    var cur = { km: 0, name: '', price: '' };
+    function calc() {
+      var other = city.value === 'other';
+      kmW.hidden = !other;
+      var k = other ? Math.max(0, parseInt(km.value, 10) || 0) : parseInt(city.value, 10) || 0;
+      var opt = city.options[city.selectedIndex];
+      cur.km = k; cur.name = other ? k + ' ' + d.km : opt.getAttribute('data-name');
+      if (k > num('max')) { out.textContent = '—'; note.textContent = d.far; cur.price = ''; f.classList.add('is-far'); return; }
+      f.classList.remove('is-far');
+      var p = num('base') + Math.max(0, k - num('free')) * num('per');
+      if (urg.checked) p *= 1 + num('urg') / 100;
+      p = Math.ceil(p / 10000) * 10000;
+      cur.price = fmtN(p) + ' ' + d.sum;
+      out.textContent = cur.price; note.textContent = noteTxt;
+    }
+    [city, km, urg].forEach(function (el) { el.addEventListener('input', calc); el.addEventListener('change', calc); });
+    f.addEventListener('submit', function (e) { e.preventDefault(); });
+    var order = f.querySelector('.dg-order');
+    if (order) order.addEventListener('click', function () {
+      var svc = app.querySelector('#f-service'), msg = app.querySelector('#f-message');
+      if (svc) { for (var i = 0; i < svc.options.length; i++) if (svc.options[i].text === d.svc) svc.selectedIndex = i; }
+      if (msg && !msg.value.trim()) msg.value = d.msg.replace('{place}', cur.name).replace('{km}', cur.km).replace('{price}', cur.price || '—') + (urg.checked ? ' ' + d.urgl + '.' : '');
+    });
+    calc();
   }
 
   /* ---------- Shaxsiy kabinet ---------- */

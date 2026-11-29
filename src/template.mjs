@@ -188,6 +188,7 @@ function footer(t, lang, cfg, mode, sub = null) {
       <li><a href="${mode === 'preview' ? '#plc' : url(lang, 'plc/')}">${esc(t.nav5.plc)}</a></li>
       <li><a href="${mode === 'preview' ? '#monitoring' : url(lang, 'monitoring/')}">${esc(t.nav9.mon)}</a></li>
       <li><a href="${mode === 'preview' ? '#warranty' : url(lang, 'warranty/')}">${esc(t.nav5.warranty)}</a></li>
+      ${t.diag && mode !== 'preview' ? `<li><a href="${url(lang, 'diagnostics/')}">${esc(t.diag.nav)}</a></li>` : ''}
       <li><a href="${mode === 'preview' ? '#support' : url(lang, 'support/')}">${esc(t.support.eyebrow)}</a></li>
     </ul></nav>
     <details class="privacy"><summary>${esc(t.footer.privacyTitle)}</summary><p>${esc(t.footer.privacy)}</p></details>

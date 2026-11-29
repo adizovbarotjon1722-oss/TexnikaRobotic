@@ -13,11 +13,12 @@ const HUB = {
   support: ['support/', '#support', 'headset'],
   videos: ['videos/', '#top', 'screen'],
   warranty: ['warranty/', '#warranty', 'stamp'],
+  diagnostics: ['diagnostics/', '#top', 'gauge'],
   errors: ['errors/', '#errors', 'alarm'],
   portfolio: ['portfolio/', '#portfolio', 'grid'],
   track: ['track/', '#top', 'magnifier']
 };
-const hubItem = (t, k) => t.hub.items[k] || t.v2.hub[k];
+const hubItem = (t, k) => t.hub.items[k] || t.v2.hub[k] || (k === 'diagnostics' ? [t.diag.nav, t.diag.hubDesc] : ['', '']);
 const hubHref = (lang, mode, k) => { const [p, pv] = HUB[k]; if (mode === 'preview') return pv; return p.startsWith('#') ? url(lang, '') + p : url(lang, p); };
 
 export function hubSection(t, lang, mode) {

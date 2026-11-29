@@ -12,13 +12,14 @@ import { content11 } from './content11.mjs';
 import { content12 } from './content12.mjs';
 import { content13 } from './content13.mjs';
 import { content14 } from './content14.mjs';
+import { content15 } from './content15.mjs';
 
 export const LANGS = ['uz', 'ru', 'en'];
 
 const isObj = (o) => o && typeof o === 'object' && !Array.isArray(o);
 
 export function baseTexts(lang) {
-  return { ...content[lang], ...content2[lang], ...content3[lang], ...content4[lang], ...content5[lang], ...content7[lang], ...content8[lang], ...content9[lang], ...content10[lang], ...content11[lang], ...content12[lang], ...content13[lang], ...content14[lang] };
+  return { ...content[lang], ...content2[lang], ...content3[lang], ...content4[lang], ...content5[lang], ...content7[lang], ...content8[lang], ...content9[lang], ...content10[lang], ...content11[lang], ...content12[lang], ...content13[lang], ...content14[lang], ...content15[lang] };
 }
 
 // Barcha tahrirlanadigan matnlar: { "hero.h1a": "...", "faq.items.0.q": "..." }

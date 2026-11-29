@@ -141,6 +141,7 @@ export function home2(t, lang, cfg, data) {
         <span role="cell" class="cat-act"><a class="btn btn-ghost btn-sm" href="#contact" data-svc="${esc(it.name)}" data-ev="cat_${it.key}">${esc(c.ask)}</a></span>
       </div>`).join('')}
     </div>
+    ${t.diag ? `<p class="cat-diag"><a class="link-arrow" href="${url(lang, 'diagnostics/')}" data-ev="cat_diag">${icon('wrench')}${esc(t.diag.catLink)}${icon('arrow')}</a></p>` : ''}
     ${t.lp ? `<nav class="cat-all" aria-label="${esc(t.lp.hub.eyebrow)}"><a class="btn btn-ghost btn-sm" href="${url(lang, 'services/')}">${esc(t.lp.hub.eyebrow)}${icon('arrow')}</a>${t.lp.services.map((x) => `<a href="${url(lang, `services/${x.slug}/`)}">${esc(x.name)}</a>`).join('')}</nav>` : ''}
     <h3 class="cat-sub">${esc(c.stepsTitle)}</h3>
     <ol class="steps steps-5 cat-steps">${c.steps.map(([a, x], i) => `<li class="step reveal"><span class="step-n">0${i + 1}</span><h3>${esc(a)}</h3><p>${esc(x)}</p></li>`).join('')}</ol>
