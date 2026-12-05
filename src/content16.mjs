@@ -1,9 +1,10 @@
-// 24-bosqich: RoboSoz. Yangi brend, yangi tuzilma: 6 yo'nalish (robot dasturi, PLC, sensorlar, monitoring + AI,
+// 24-bosqich: Otabek & Barotjon, Robot va PLC ustalari. Yangi brend, yangi tuzilma: 6 yo'nalish (robot dasturi, PLC, sensorlar, monitoring + AI,
 // tizimli tekshiruv va error proofing, o'qitish). Barcha matnlar shu loyiha uchun yozilgan.
 // O'rinbosarlar: {brand}, {hours}, {wm} (texts() to'ldiradi).
 export const content16 = {
   uz: {
     rs: {
+      tagline: 'Robot va PLC ustalari',
       status: { run: 'RUN', text: 'Muhandis navbatda', reply: 'Javob {hours} soat ichida', area: 'Toshkent va butun O‘zbekiston' },
       nav: { robots: 'Robotlar', plc: 'PLC', sensors: 'Sensorlar', monitoring: 'Monitoring + AI', ep: 'Error proofing', training: 'O‘qitish', tools: 'Vositalar', all: 'Barcha yo‘nalishlar' },
       tools: [
@@ -17,11 +18,11 @@ export const content16 = {
         { k: 'warranty', icon: 'shield', name: 'Kafolat', text: 'Shartlar va kafolatni raqam bo‘yicha tekshirish.', href: 'warranty/' }
       ],
       home: {
-        metaTitle: 'ABB va KUKA robotlari, PLC va sensorlar: nosozlikni tuzatish va oldini olish | {brand}',
+        metaTitle: 'Robot servis va PLC ta’mirlash: ABB, KUKA, Siemens | {brand}, Robot va PLC ustalari',
         metaDesc: 'ABB va KUKA robotlarining dasturiy nosozliklari, PLC xatolari va sensorlar bilan ishlash. AI bilan onlayn monitoring, tizimli tekshiruv, error proofing va xodimlarni o‘qitish. Toshkent va butun O‘zbekiston.',
-        kw: 'ABB robot ta’miri, KUKA robot dasturi, RAPID, KRL, PLC xatosi, PLC servis, sensor sozlash, error proofing, poka-yoke, uskunalar monitoringi, sun’iy intellekt monitoring, SCADA, robot o‘qitish',
+        kw: 'robot servis, robot ta’mirlash, sanoat robotlari, ABB robot servis, KUKA servis, KUKA robot ta’miri, PLC ta’mirlash, PLC servis, PLC dasturlash, Siemens PLC, TIA Portal, avtomatlashtirish, uskunalarni ta’mirlash, sensor sozlash, error proofing, poka-yoke, uskunalar monitoringi, SCADA, sun’iy intellekt, robot o‘qitish, Toshkent',
         eyebrow: 'Robot · PLC · Sensor · AI',
-        h1k: 'ABB va KUKA robotlari, PLC va sensorlar servisi',
+        h1k: 'Robot servis va PLC ta’mirlash · ABB · KUKA · Siemens',
         h1a: 'Liniya to‘xtadimi?',
         h1b: 'Sababini topamiz va qaytarilmasligini ta’minlaymiz.',
         lead: 'ABB va KUKA robotlarining dasturiy nosozliklari, PLC va sensor xatolari. Avval tuzatamiz, keyin tekshiruv tizimi, error proofing, monitoring va o‘qitish bilan shu xato qayta chiqmasligiga erishamiz.',
@@ -57,7 +58,7 @@ export const content16 = {
         {
           k: 'robots', href: 'robots/', icon: 'robot', code: 'D1', name: 'ABB va KUKA: dasturiy nosozliklar', short: 'Robot to‘xtagan, dastur yo‘qolgan yoki xato kodi chiqyapti.',
           bullets: ['RAPID va KRL dasturlari', 'Mastering va kalibrlash', 'Backup va tiklash'],
-          metaTitle: 'ABB va KUKA robotlari: dasturiy nosozliklarni tuzatish, RAPID, KRL | {brand}',
+          metaTitle: 'ABB va KUKA robot servis: dasturiy nosozliklar, RAPID, KRL | {brand}',
           metaDesc: 'ABB IRC5/OmniCore va KUKA KR C4/C5 robotlarining dasturiy nosozliklari: RAPID va KRL dasturlari, mastering, payload, TCP, xavfsizlik konfiguratsiyasi, backup. Toshkent va O‘zbekiston bo‘ylab.',
           kw: 'ABB robot dasturi, KUKA robot dasturi, RAPID dasturlash, KRL dasturlash, KUKA mastering, ABB kalibrlash, robot backup, ABB 50204, motion supervision',
           h1: 'ABB va KUKA robotlarining dasturiy nosozliklari',
@@ -81,7 +82,7 @@ export const content16 = {
         {
           k: 'plc', href: 'plc/', icon: 'plc', code: 'D2', name: 'PLC: xatolarni tuzatish va oldini olish', short: 'CPU STOP, aloqa uzilishi, modul yoki dastur xatosi.',
           bullets: ['Siemens, Mitsubishi, Omron', 'PROFINET va Modbus', 'Dastur nusxasi va nazorat'],
-          metaTitle: 'PLC xatolarini tuzatish va oldini olish: Siemens S7, Mitsubishi, Omron | {brand}',
+          metaTitle: 'PLC ta’mirlash va xatolarni oldini olish: Siemens S7, Mitsubishi, Omron | {brand}',
           metaDesc: 'PLC nosozliklari: CPU STOP, SF/BF xatolari, PROFINET va Profibus uzilishi, I/O modullar, analog signallar, yo‘qolgan dastur. Xatolarning oldini olish: nusxa, diagnostika signallari, dastur tekshiruvi.',
           kw: 'PLC xatosi, PLC ta’miri, Siemens S7 xato, CPU STOP, PROFINET xatosi, PLC dasturlash, TIA Portal, PLC backup, ремонт ПЛК',
           h1: 'PLC xatolarini tuzatish va oldini olish',
@@ -204,6 +205,7 @@ export const content16 = {
   },
   ru: {
     rs: {
+      tagline: 'Мастера роботов и ПЛК',
       status: { run: 'RUN', text: 'Инженер на связи', reply: 'Ответ в течение {hours} ч', area: 'Ташкент и весь Узбекистан' },
       nav: { robots: 'Роботы', plc: 'ПЛК', sensors: 'Датчики', monitoring: 'Мониторинг + AI', ep: 'Error proofing', training: 'Обучение', tools: 'Инструменты', all: 'Все направления' },
       tools: [
@@ -217,11 +219,11 @@ export const content16 = {
         { k: 'warranty', icon: 'shield', name: 'Гарантия', text: 'Условия и проверка гарантии по номеру.', href: 'warranty/' }
       ],
       home: {
-        metaTitle: 'Роботы ABB и KUKA, ПЛК и датчики: устранение и предотвращение неисправностей | {brand}',
+        metaTitle: 'Сервис роботов и ремонт ПЛК: ABB, KUKA, Siemens | {brand}, мастера роботов и ПЛК',
         metaDesc: 'Программные неисправности роботов ABB и KUKA, ошибки ПЛК и работа с датчиками. Онлайн-мониторинг с AI, системные проверки, error proofing и обучение персонала. Ташкент и весь Узбекистан.',
-        kw: 'ремонт роботов ABB, программирование KUKA, RAPID, KRL, ошибка ПЛК, ремонт ПЛК, настройка датчиков, error proofing, poka-yoke, мониторинг оборудования, искусственный интеллект, обучение роботы',
+        kw: 'сервис роботов, ремонт промышленных роботов, промышленные роботы, сервис ABB, сервис KUKA, ремонт роботов KUKA, ремонт ПЛК, программирование ПЛК, Siemens S7, TIA Portal, автоматизация производства, наладка оборудования, ремонт оборудования, настройка датчиков, error proofing, poka-yoke, мониторинг оборудования, SCADA, искусственный интеллект, обучение роботы, Ташкент',
         eyebrow: 'Робот · ПЛК · Датчик · AI',
-        h1k: 'Сервис роботов ABB и KUKA, ПЛК и датчиков',
+        h1k: 'Сервис роботов и ремонт ПЛК · ABB · KUKA · Siemens',
         h1a: 'Линия остановилась?',
         h1b: 'Найдём причину и сделаем так, чтобы она не повторилась.',
         lead: 'Программные неисправности роботов ABB и KUKA, ошибки ПЛК и датчиков. Сначала устраняем, затем системой проверок, error proofing, мониторингом и обучением добиваемся, чтобы ошибка не вернулась.',
@@ -257,7 +259,7 @@ export const content16 = {
         {
           k: 'robots', href: 'robots/', icon: 'robot', code: 'D1', name: 'ABB и KUKA: программные неисправности', short: 'Робот остановился, программа потеряна или висит код ошибки.',
           bullets: ['Программы RAPID и KRL', 'Юстировка и калибровка', 'Бэкап и восстановление'],
-          metaTitle: 'Роботы ABB и KUKA: устранение программных неисправностей, RAPID, KRL | {brand}',
+          metaTitle: 'Сервис роботов ABB и KUKA: программные неисправности, RAPID, KRL | {brand}',
           metaDesc: 'Программные неисправности роботов ABB IRC5/OmniCore и KUKA KR C4/C5: программы RAPID и KRL, юстировка, payload, TCP, конфигурация безопасности, бэкап. Ташкент и весь Узбекистан.',
           kw: 'программирование ABB, программирование KUKA, RAPID, KRL, юстировка KUKA, калибровка ABB, бэкап робота, ABB 50204, motion supervision',
           h1: 'Программные неисправности роботов ABB и KUKA',
@@ -404,6 +406,7 @@ export const content16 = {
   },
   en: {
     rs: {
+      tagline: 'Robot & PLC Masters',
       status: { run: 'RUN', text: 'Engineer on duty', reply: 'Reply within {hours} h', area: 'Tashkent and all of Uzbekistan' },
       nav: { robots: 'Robots', plc: 'PLC', sensors: 'Sensors', monitoring: 'Monitoring + AI', ep: 'Error proofing', training: 'Training', tools: 'Tools', all: 'All directions' },
       tools: [
@@ -417,11 +420,11 @@ export const content16 = {
         { k: 'warranty', icon: 'shield', name: 'Warranty', text: 'Terms and a warranty check by number.', href: 'warranty/' }
       ],
       home: {
-        metaTitle: 'ABB and KUKA robots, PLCs and sensors: fixing and preventing faults | {brand}',
+        metaTitle: 'Robot service and PLC repair: ABB, KUKA, Siemens | {brand}, Robot & PLC Masters',
         metaDesc: 'Software faults on ABB and KUKA robots, PLC errors and sensor work. Online monitoring with AI, systematic inspections, error proofing and staff training. Tashkent and all of Uzbekistan.',
-        kw: 'ABB robot repair, KUKA robot programming, RAPID, KRL, PLC error, PLC service, sensor setup, error proofing, poka-yoke, equipment monitoring, AI monitoring, SCADA, robot training',
+        kw: 'robot service, industrial robot repair, industrial robots, ABB robot service, KUKA service, KUKA robot repair, PLC repair, PLC programming, Siemens S7, TIA Portal, industrial automation, equipment maintenance, sensor setup, error proofing, poka-yoke, equipment monitoring, SCADA, artificial intelligence, robot training, Uzbekistan',
         eyebrow: 'Robot · PLC · Sensor · AI',
-        h1k: 'ABB and KUKA robot, PLC and sensor service',
+        h1k: 'Robot service and PLC repair · ABB · KUKA · Siemens',
         h1a: 'Line stopped?',
         h1b: 'We find the cause and make sure it does not come back.',
         lead: 'Software faults on ABB and KUKA robots, PLC and sensor errors. We fix them first, then use inspections, error proofing, monitoring and training so the same fault does not return.',
@@ -457,7 +460,7 @@ export const content16 = {
         {
           k: 'robots', href: 'robots/', icon: 'robot', code: 'D1', name: 'ABB and KUKA: software faults', short: 'The robot has stopped, the program is lost or an error code is showing.',
           bullets: ['RAPID and KRL programs', 'Mastering and calibration', 'Backup and restore'],
-          metaTitle: 'ABB and KUKA robots: fixing software faults, RAPID, KRL | {brand}',
+          metaTitle: 'ABB and KUKA robot service: software faults, RAPID, KRL | {brand}',
           metaDesc: 'Software faults on ABB IRC5/OmniCore and KUKA KR C4/C5 robots: RAPID and KRL programs, mastering, payload, TCP, safety configuration, backups. Tashkent and across Uzbekistan.',
           kw: 'ABB robot programming, KUKA robot programming, RAPID programming, KRL programming, KUKA mastering, ABB calibration, robot backup, ABB 50204, motion supervision',
           h1: 'Software faults on ABB and KUKA robots',
@@ -481,7 +484,7 @@ export const content16 = {
         {
           k: 'plc', href: 'plc/', icon: 'plc', code: 'D2', name: 'PLC: fixing and preventing errors', short: 'CPU in STOP, lost communication, module or program error.',
           bullets: ['Siemens, Mitsubishi, Omron', 'PROFINET and Modbus', 'Program backups and checks'],
-          metaTitle: 'Fixing and preventing PLC errors: Siemens S7, Mitsubishi, Omron | {brand}',
+          metaTitle: 'PLC repair and error prevention: Siemens S7, Mitsubishi, Omron | {brand}',
           metaDesc: 'PLC faults: CPU STOP, SF/BF errors, PROFINET and Profibus dropouts, I/O modules, analog signals, lost programs. Prevention: backups, diagnostic alarms, program review.',
           kw: 'PLC error, PLC repair, Siemens S7 error, CPU STOP, PROFINET error, PLC programming, TIA Portal, PLC backup',
           h1: 'Fixing and preventing PLC errors',

@@ -1,19 +1,21 @@
-// 24-bosqich: RoboSoz ko'rinishi. Logotip, sarlavha, pastki qism, bosh sahifa va 6 yo'nalish sahifasi.
+// 24-bosqich: Otabek & Barotjon ko'rinishi. Logotip, sarlavha, pastki qism, bosh sahifa va 6 yo'nalish sahifasi.
 // Dizayn g'oyasi: ishga tushirish protokoli va PLC ladder diagrammasi (relslar, kontaktlar, RUN/ERR chiroqlari).
 import { esc, icon, url, secHead, aiFormFor, telHref, tgUser, phoneLock, realEmail, LANG_META, LANGS, layout } from './template.mjs';
 import { memberCard, trustSection, callbackForm } from './template8.mjs';
 import { heroVideo } from './template.mjs';
 import { ledTool, homeDowntime } from './template4.mjs';
+import { plcRack, sensorScene, hmiScene, dirMedia } from './devices.mjs';
 
-// Logotip: PLC "ochiq kontakt" belgisi ( ┤ ├ ) va ikki rels. Faqat shu loyiha uchun chizilgan.
-export const rsMark = `<svg class="rs-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect class="rm-box" x="1.5" y="1.5" width="29" height="29" rx="4"/><path class="rm-rail" d="M7 7v18M25 7v18"/><path class="rm-rung" d="M7 16h5.5M19.5 16H25"/><path class="rm-ct" d="M12.5 11v10M19.5 11v10"/><circle class="rm-led" cx="16" cy="16" r="2.1"/></svg>`;
+// Logotip: ko'k kvadratda oq robot qo'li, sariq bo'g'imlar. Faqat shu loyiha uchun chizilgan.
+export const rsMark = `<svg class="rs-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect class="rm-box" x="1" y="1" width="30" height="30" rx="7"/><rect class="rm-base" x="6" y="24" width="12" height="3.4" rx="1"/><g class="rm-arm"><path class="rm-link" d="M12 24 L14.5 13 L24 9.5"/><path class="rm-tool" d="M24 10 V15.5 M21.6 16.5 H26.4"/><circle class="rm-joint" cx="14.5" cy="13" r="2.4"/><circle class="rm-joint" cx="12" cy="23.4" r="2"/></g></svg>`;
 // Diagnostika sahifasi admin tomonidan o'chirilsa, unga havola ham chiqmaydi
 const rsTools = (t) => t.rs.tools.filter((x) => x.k !== 'diag' || t.diag);
-export const rsWord = (brand) => {
+export const rsWord = (brand, tagline = '') => {
   const b = String(brand || '');
-  // "RoboSoz" -> Robo + Soz (ikkinchi qismi urg'uli). Boshqa nom bo'lsa, butunligicha.
-  const m = b.match(/^(Robo)(Soz)$/i);
-  return m ? `<span class="rs-word"><span>${esc(m[1])}</span><b>${esc(m[2])}</b></span>` : `<span class="rs-word"><b>${esc(b)}</b></span>`;
+  // "Otabek & Barotjon": ikki ism, "&" urg'uli rangda; ostida shior (Robot va PLC ustalari)
+  const m = b.match(/^(.+?)\s*&\s*(.+)$/);
+  const name = m ? `<span>${esc(m[1])}</span><i aria-hidden="true">&amp;</i><span>${esc(m[2])}</span>` : `<span>${esc(b)}</span>`;
+  return `<span class="rs-word"><b>${name}</b>${tagline ? `<small>${esc(tagline)}</small>` : ''}</span>`;
 };
 
 const dirHref = (lang, d) => url(lang, d.href);
@@ -33,7 +35,7 @@ export function rsHeader(t, lang, sub, cfg) {
 <div class="rs-status" aria-hidden="true"><div class="wrap rs-status-in"><span class="rs-led on"></span><b>${esc(r.status.run)}</b><span>${esc(r.status.text)}</span><span class="rs-sep"></span><span>${esc(r.status.reply)}</span><span class="rs-sep rs-hide-s"></span><span class="rs-hide-s">${esc(r.status.area)}</span></div></div>
 <header class="site-header rs-hdr" id="top"><span class="scroll-prog" aria-hidden="true"></span>
   <div class="wrap hdr">
-    <a class="brand rs-brand" href="${home}" aria-label="${esc(cfg.brand)}">${rsMark}${rsWord(cfg.brand)}</a>
+    <a class="brand rs-brand" href="${home}" aria-label="${esc(cfg.brand)}">${rsMark}${rsWord(cfg.brand, r.tagline)}</a>
     <nav class="nav rs-nav" id="site-nav" aria-label="${esc(t.a11y.menu)}">
       <ul>${dirs.map((d) => `<li><a href="${dirHref(lang, d)}" data-code="${esc(d.code)}"${active(d) ? ' aria-current="page" class="is-active"' : ''}>${esc(r.nav[d.k])}</a></li>`).join('')}
         <li class="rs-nav-tools">${rsTools(t).map((x) => `<a href="${toolHref(lang, x, sub === '')}">${esc(x.name)}</a>`).join('')}</li></ul>
@@ -68,7 +70,7 @@ export function rsFooter(t, lang, cfg, sub) {
 <footer class="site-footer rs-ftr">
   <div class="wrap rs-ftr-grid">
     <div class="rs-ftr-brand">
-      <a class="rs-brand" href="${home}">${rsMark}${rsWord(cfg.brand)}</a>
+      <a class="rs-brand" href="${home}">${rsMark}${rsWord(cfg.brand, r.tagline)}</a>
       <p>${esc(f.tagline)}</p>
       <p class="ftr-contacts">${phoneLock(cfg, t, 'call_ftr', 'ph-sm', `${home}#contact`)}${realEmail(cfg) ? `<br><a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a>` : ''}</p>
     </div>
@@ -80,6 +82,7 @@ export function rsFooter(t, lang, cfg, sub) {
     <details class="privacy"><summary>${esc(t.footer.privacyTitle)}</summary><p>${esc(t.footer.privacy)}</p></details>
     <p>© ${year} ${esc(cfg.brand)}. ${esc(f.own)}</p>
     <p class="ftr-note">${esc(f.tm)}</p>
+    <p class="ftr-note">KUKA photo: Mixabest, Wikimedia Commons, CC BY-SA 3.0.</p>
     <p><a class="ftr-staff" href="/admin/" rel="nofollow">${icon('lock')}${esc(t.staff.login)}</a></p>
   </div>
 </footer>`;
@@ -97,7 +100,7 @@ export function rsHome(t, lang, cfg, data) {
   return `<main id="main" class="rs">
   <section class="rs-hero" aria-labelledby="hero-title"><div class="wrap rs-hero-in">
     <div class="rs-hero-copy">
-      <p class="eyebrow">${esc(h.eyebrow)}</p>
+      ${h.h1k ? '' : `<p class="eyebrow">${esc(h.eyebrow)}</p>`}
       <h1 id="hero-title">${h.h1k ? `<span class="rs-h1k">${esc(h.h1k)}</span>` : ''}<span class="rs-h1a">${esc(h.h1a)}</span> <span class="rs-h1b">${esc(h.h1b)}</span></h1>
       <p class="lead">${esc(h.lead)}</p>
       <div class="cta-row">
@@ -106,17 +109,31 @@ export function rsHome(t, lang, cfg, data) {
       </div>
       ${t.v3?.cb ? callbackForm(t.v3.cb, lang) : ''}
     </div>
-    ${cfg.hero?.src ? `<figure class="rs-video">${heroVideo('prod', cfg)}</figure>` : `<figure class="rs-log" aria-labelledby="rs-log-t">
-      <figcaption><span class="rs-led on"></span><b id="rs-log-t">${esc(h.logTitle)}</b><small>${esc(h.logNote)}</small></figcaption>
-      <ol>${h.log.map(([tm, dev, f, fix]) => `<li><span class="mono rs-tm">${esc(tm)}</span><span class="rs-dev mono">${esc(dev)}</span><span class="rs-f"><i class="rs-led err" aria-hidden="true"></i>${esc(f)}</span><span class="rs-fix"><i class="rs-led on" aria-hidden="true"></i>${esc(fix)}</span></li>`).join('')}</ol>
-    </figure>`}
+    <div class="rs-stage">
+      <figure class="rs-cam">${cfg.hero?.src ? heroVideo('prod', cfg) : `<video class="rs-cam-v" autoplay muted loop playsinline preload="metadata" poster="/assets/img/robot-line.jpg" width="1280" height="720"><source src="/assets/video/robot-line.webm" type="video/webm"><source src="/assets/video/robot-line.mp4" type="video/mp4"></video>`}
+        <figcaption class="rs-hud" aria-hidden="true"><span class="rs-rec"><i></i>LIVE</span><span class="mono">CELL 04 · 6-AXIS</span><span class="rs-hud-j mono"><b>J1</b><i class="j1"></i><b>J2</b><i class="j2"></i><b>J3</b><i class="j3"></i></span></figcaption>
+      </figure>
+      <ul class="rs-devs">
+        <li><a href="${url(lang, 'plc/')}">${plcRack(r.nav.plc)}<span>${esc(r.nav.plc)}</span></a></li>
+        <li><a href="${url(lang, 'sensors/')}">${sensorScene(r.nav.sensors)}<span>${esc(r.nav.sensors)}</span></a></li>
+        <li><a href="${url(lang, 'monitoring/')}">${hmiScene(r.nav.monitoring)}<span>${esc(r.nav.monitoring)}</span></a></li>
+      </ul>
+    </div>
   </div>
   <div class="wrap"><dl class="rs-stats">${h.stats.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></div>
   </section>
 
+  <section class="section rs-logsec" aria-labelledby="rs-log-t"><div class="wrap">
+    <figure class="rs-log">
+      <figcaption><span class="rs-led on"></span><b id="rs-log-t">${esc(h.logTitle)}</b><small>${esc(h.logNote)}</small></figcaption>
+      <ol>${h.log.map(([tm, dev, f, fix]) => `<li><span class="mono rs-tm">${esc(tm)}</span><span class="rs-dev mono">${esc(dev)}</span><span class="rs-f"><i class="rs-led err" aria-hidden="true"></i>${esc(f)}</span><span class="rs-fix"><i class="rs-led on" aria-hidden="true"></i>${esc(fix)}</span></li>`).join('')}</ol>
+    </figure>
+  </div></section>
+
   ${on('directions') ? `<section class="section rs-dirs" id="services" aria-labelledby="dir-title"><div class="wrap">
     ${secHead(h.dirEyebrow, h.dirTitle, h.dirLead, 'dir-title')}
     <ul class="rs-dir-grid">${r.dirs.map((d) => `<li class="rs-dir reveal"><a href="${dirHref(lang, d)}" data-ev="dir_${d.k}">
+      <span class="rs-dir-media">${dirMedia(d.k, d.name)}</span>
       <span class="rs-dir-top"><span class="mono rs-code">${esc(d.code)}</span>${icon(d.icon)}</span>
       <h3>${esc(d.name)}</h3><p>${esc(d.short)}</p>
       <ul>${d.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
@@ -171,6 +188,7 @@ export function renderDirection(lang, t, cfg, key, ver) {
       <div><h1>${esc(d.h1)}</h1><p class="lead">${esc(d.lead)}</p>
         <div class="cta-row"><a class="btn btn-primary btn-lg" href="#contact" data-ev="dp_${key}_cta">${esc(d.cta)}${icon('arrow')}</a>${isCourse ? `<a class="btn btn-ghost btn-lg" href="${url(lang, 'academy/')}" data-ev="dp_academy">${icon('cap')}${esc(d.academy)}</a>` : `<a class="btn btn-ghost btn-lg" href="${url(lang, 'errors/')}">${icon('search')}${esc(r.home.cta2)}</a>`}</div>
       </div>
+      <figure class="rs-dp-media">${key === 'robots' ? `<span class="dv-photo"><video autoplay muted loop playsinline preload="metadata" poster="/assets/img/robot-line.jpg" width="1280" height="720"><source src="/assets/video/robot-line.webm" type="video/webm"><source src="/assets/video/robot-line.mp4" type="video/mp4"></video></span>` : dirMedia(key, d.name)}</figure>
     </div>
   </div></section>
 

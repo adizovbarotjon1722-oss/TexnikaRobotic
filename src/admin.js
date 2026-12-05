@@ -115,7 +115,7 @@
     try { ME = await api('/me'); CSRF = ME.csrf; } catch { return showLogin(); }
     clear(root);
     const nav = h('nav', { class: 'side', 'aria-label': 'Bo‘limlar' },
-      h('a', { class: 'side-logo', href: '/', title: 'Saytni ochish', target: '_blank', rel: 'noopener' }, logo(), h('span', { text: 'RoboSoz' })),
+      h('a', { class: 'side-logo', href: '/', title: 'Saytni ochish', target: '_blank', rel: 'noopener' }, logo(), h('span', { text: 'O&B Robot·PLC' })),
       h('div', { class: 'side-nav' }, TABS.map(([k, label, d]) => {
         const b = h('button', { type: 'button', class: 'side-btn', 'data-tab': k, onclick: () => go(k) },
           s('svg', { viewBox: '0 0 24 24', width: '18', height: '18', 'aria-hidden': 'true' }, s('path', { d, fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })),

@@ -1,4 +1,4 @@
-// RoboSoz serveri: sahifalar (SSR, 3 til), API, admin panel.
+// Otabek & Barotjon serveri: sahifalar (SSR, 3 til), API, admin panel.
 // Tashqi freymvork yo'q: node:http + node:sqlite. Ishga tushirish: npm start
 import http from 'http';
 import fs from 'fs';
@@ -46,7 +46,7 @@ seed();
 seedErrorCodes();
 seedCourses2();
 // 24-bosqich: eski brend nomi bazada saqlangan bo'lsa, yangisiga o'tkaziladi (admin keyin xohlagancha o'zgartiradi)
-if (getSetting('brand', '') === 'Texnika Servis') setSetting('brand', 'RoboSoz');
+if (['Texnika Servis', 'RoboSoz'].includes(getSetting('brand', ''))) setSetting('brand', 'Otabek & Barotjon');
 const firstPw = ensureAdminPassword();
 if (firstPw) console.log(`\n  ADMIN PAROL (bir marta ko'rsatiladi, saqlab qo'ying): ${firstPw}\n  Kirish: /admin\n`);
 
@@ -856,7 +856,7 @@ const server = http.createServer((req, res) => {
 });
 server.headersTimeout = 20_000;
 server.requestTimeout = 120_000;
-server.listen(PORT, () => console.log(`RoboSoz: http://localhost:${PORT}  (AI: ${aiEnabled() ? 'yoqilgan' : 'o‘chiq'}, Telegram: ${tgEnabled() ? 'yoqilgan' : 'o‘chiq'}${PROD ? ', production' : ''})`));
+server.listen(PORT, () => console.log(`Otabek & Barotjon: http://localhost:${PORT}  (AI: ${aiEnabled() ? 'yoqilgan' : 'o‘chiq'}, Telegram: ${tgEnabled() ? 'yoqilgan' : 'o‘chiq'}${PROD ? ', production' : ''})`));
 // Telegram /holat buyrug'i uchun webhook: TELEGRAM_WEBHOOK_SECRET va PUBLIC_URL berilsa avtomatik ulanadi
 if (tgEnabled() && process.env.TELEGRAM_WEBHOOK_SECRET && process.env.PUBLIC_URL) {
   setWebhook(`${process.env.PUBLIC_URL.replace(/\/+$/, '')}/api/tg/${process.env.TELEGRAM_WEBHOOK_SECRET}`, process.env.TELEGRAM_WEBHOOK_SECRET)

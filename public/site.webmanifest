@@ -1,10 +1,10 @@
 {
-  "name": "RoboSoz",
-  "short_name": "RoboSoz",
+  "name": "Otabek & Barotjon, Robot va PLC ustalari",
+  "short_name": "O&B Robot·PLC",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f4f2ed",
-  "theme_color": "#0b8f5f",
+  "background_color": "#ffffff",
+  "theme_color": "#1f5bff",
   "lang": "uz",
   "icons": [
     {
@@ -20,7 +20,7 @@
   ],
   "id": "/",
   "scope": "/",
-  "description": "PLC, ABB/KUKA robot servisi, monitoring va o‘qitish",
+  "description": "ABB va KUKA robotlari, PLC va sensorlar: robot servis, nosozlikni tuzatish, monitoring va o‘qitish.",
   "shortcuts": [
     {
       "name": "Ariza qoldirish",

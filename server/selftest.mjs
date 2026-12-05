@@ -376,7 +376,7 @@ try {
   ok(hm.includes('href="/monitoring/"') && /name="keywords" content="[^"]*SCADA/.test(hm), 'monitoring: bosh sahifa bloki, menyu va kalit so‘zlar');
   ok((await (await get('/sitemap.xml')).text()).includes('/monitoring/'), 'monitoring: sitemap’da bor');
   // 15-bosqich: SEO sarlavha, bo‘limlarni yashirish, yangi hujjat turlari
-  ok(/<h1[^>]*><span class="rs-h1k">[^<]*PLC/.test(hm) && /<title>[^<]*KUKA[^<]*PLC/.test(hm), 'SEO: sarlavha va H1 da robot va PLC servisi');
+  ok(/<h1[^>]*><span class="rs-h1k">Robot servis[^<]*PLC/.test(hm) && /<title>Robot servis[^<]*PLC[^<]*KUKA/.test(hm) && hm.includes('Otabek &amp; Barotjon') && /name="keywords" content="robot servis, robot ta’mirlash/.test(hm), 'SEO: sarlavha, H1 va kalit so‘zlar robot servis bo‘yicha, brend nomi');
   ok((await post('/admin/api/sections', { hidden: ['process', 'yomon'] }, A)).status === 200, 'bo‘limlar: saqlandi');
   const hm2 = await (await get('/')).text();
   ok(!hm2.includes('id="process"') && hm2.includes('id="trust"') && hm2.includes('id="contact"'), 'bo‘limlar: yashirilgan bo‘lim chiqmaydi');

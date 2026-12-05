@@ -577,8 +577,8 @@ ${keywords ? `<meta name="keywords" content="${esc(keywords)}">` : ''}
 <meta name="author" content="${esc(cfg.engineerName)}">
 <meta name="format-detection" content="telephone=no">
 ${cfg.googleVerify ? `<meta name="google-site-verification" content="${esc(cfg.googleVerify)}">` : ''}${cfg.yandexVerify ? `<meta name="yandex-verification" content="${esc(cfg.yandexVerify)}">` : ''}
-<meta name="theme-color" content="#0b0e10" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f4f2ed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#070b16" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 ${noindex ? '' : ogAndAlt(lang, cfg, sub, title, description)}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -675,7 +675,7 @@ export function render404(lang, t, cfg, assetVer) {
 export function renderPreview(cfg, textsByLang, data, css, js) {
   const inner = (l) => header(textsByLang[l], l, '', 'preview', cfg) + home(textsByLang[l], l, cfg, data, 'preview') + footer(textsByLang[l], l, cfg, 'preview');
   const tpls = LANGS.map((l) => `<template id="tpl-${l}" data-title="${esc(textsByLang[l].meta.title)}">${inner(l)}</template>`).join('\n');
-  return `<title>RoboSoz</title>
+  return `<title>Otabek &amp; Barotjon</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
