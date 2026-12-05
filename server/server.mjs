@@ -46,7 +46,7 @@ seed();
 seedErrorCodes();
 seedCourses2();
 // 24-bosqich: eski brend nomi bazada saqlangan bo'lsa, yangisiga o'tkaziladi (admin keyin xohlagancha o'zgartiradi)
-if (['Texnika Servis', 'RoboSoz'].includes(getSetting('brand', ''))) setSetting('brand', 'Otabek & Barotjon');
+if (['Texnika Servis', 'RoboSoz', 'Robot PLC Servis'].includes(getSetting('brand', ''))) setSetting('brand', 'Otabek & Barotjon');
 const firstPw = ensureAdminPassword();
 if (firstPw) console.log(`\n  ADMIN PAROL (bir marta ko'rsatiladi, saqlab qo'ying): ${firstPw}\n  Kirish: /admin\n`);
 
