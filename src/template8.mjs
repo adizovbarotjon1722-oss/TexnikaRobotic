@@ -88,6 +88,26 @@ export function whyBlock(t, lang, cfg) {
   </div></section>`;
 }
 
+export function trustSection(t, lang, data) {
+  const r = t.v2.trust, fb = data.feedback || {}, rs = data.reviewSummary || {};
+  const quotes = [...(data.reviews || []), ...(data.feedbackPublic || [])].slice(0, 3);
+  return `<section class="section trx" id="trust" aria-labelledby="tr-title"><div class="wrap">
+    ${secHead(r.eyebrow, r.title, '', 'tr-title')}
+    <div class="tr-grid">
+      <div class="tr-left">
+        <dl class="tr-war">${r.warranty.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
+        <a class="link-arrow" href="${url(lang, 'warranty/')}">${esc(r.wLink)}${icon('arrow')}</a>
+        <div class="tr-scores">
+          ${rs.n ? `<div class="tr-score"><b>${esc(rs.avg)}</b>${starsShow(rs.avg)}<span>${esc(r.avgService)} · ${esc(rs.n)} ${esc(r.votes)}</span></div>` : ''}
+          ${fb.ns ? `<div class="tr-score"><b>${esc(fb.site)}</b>${starsShow(fb.site)}<span>${esc(r.avgSite)} · ${esc(fb.ns)} ${esc(r.votes)}</span></div>` : ''}
+        </div>
+        ${quotes.length ? `<h3 class="tr-sub">${esc(r.reviews)}</h3><ul class="tr-quotes">${quotes.map((q) => `<li><p>«${esc(q.text)}»</p><span>${q.rating ? starsShow(q.rating) : ''}${esc([q.name, q.company].filter(Boolean).join(', '))}</span></li>`).join('')}</ul>` : ''}
+      </div>
+      ${rateBlock(t, lang)}
+    </div>
+  </div></section>`;
+}
+
 export function home2(t, lang, cfg, data) {
   const v = t.v2;
   const hid = new Set(cfg.hiddenSections || []);
@@ -153,21 +173,7 @@ export function home2(t, lang, cfg, data) {
     ${pf.length ? `<h3 class="tm-sub">${esc(v.team.casesTitle)}</h3><ul class="pf-grid">${pf.map((p) => portfolioCard(t, lang, p, 'prod')).join('')}</ul>` : ''}
   </div></section>` : ''}
 
-  ${on('trust') ? `<section class="section trx" id="trust" aria-labelledby="tr-title"><div class="wrap">
-    ${secHead(r.eyebrow, r.title, '', 'tr-title')}
-    <div class="tr-grid">
-      <div class="tr-left">
-        <dl class="tr-war">${r.warranty.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
-        <a class="link-arrow" href="${url(lang, 'warranty/')}">${esc(r.wLink)}${icon('arrow')}</a>
-        <div class="tr-scores">
-          ${rs.n ? `<div class="tr-score"><b>${esc(rs.avg)}</b>${starsShow(rs.avg)}<span>${esc(r.avgService)} · ${esc(rs.n)} ${esc(r.votes)}</span></div>` : ''}
-          ${fb.ns ? `<div class="tr-score"><b>${esc(fb.site)}</b>${starsShow(fb.site)}<span>${esc(r.avgSite)} · ${esc(fb.ns)} ${esc(r.votes)}</span></div>` : ''}
-        </div>
-        ${quotes.length ? `<h3 class="tr-sub">${esc(r.reviews)}</h3><ul class="tr-quotes">${quotes.map((q) => `<li><p>«${esc(q.text)}»</p><span>${q.rating ? starsShow(q.rating) : ''}${esc([q.name, q.company].filter(Boolean).join(', '))}</span></li>`).join('')}</ul>` : ''}
-      </div>
-      ${rateBlock(t, lang)}
-    </div>
-  </div></section>` : ''}
+  ${on('trust') ? trustSection(t, lang, data) : ''}
 
   ${on('training') ? `<section class="section tx" id="training" aria-labelledby="tx-title"><div class="wrap">
     <div class="sec-head-row">${secHead(v.train.eyebrow, v.train.title, v.train.lead, 'tx-title')}<a class="btn btn-ghost" href="${url(lang, 'academy/')}">${esc(v.train.more)}${icon('arrow')}</a></div>

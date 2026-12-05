@@ -1,7 +1,7 @@
 {
   "_izoh": "Boshlang'ich qiymatlar. Ishga tushgandan keyin bularni admin paneldagi Sozlamalar bo'limidan o'zgartirasiz.",
   "domain": "https://example.uz",
-  "brand": "Texnika Servis",
+  "brand": "RoboSoz",
   "engineerName": "Barotjon",
   "phone": "+998 99 707 99 17",
   "whatsapp": "998997079917",
@@ -18,5 +18,5 @@
   "partsMonths": 12,
   "workHours": "Mo-Su 00:00-24:00",
   "securityContact": "mailto:info@example.uz",
-  "lastUpdated": "2026-10-18"
+  "lastUpdated": "2026-12-04"
 }

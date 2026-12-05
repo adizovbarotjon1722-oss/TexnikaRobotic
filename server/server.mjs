@@ -1,4 +1,4 @@
-// Texnika Servis serveri: sahifalar (SSR, 3 til), API, admin panel.
+// RoboSoz serveri: sahifalar (SSR, 3 til), API, admin panel.
 // Tashqi freymvork yo'q: node:http + node:sqlite. Ishga tushirish: npm start
 import http from 'http';
 import fs from 'fs';
@@ -24,6 +24,7 @@ import { renderAccount2, renderManuals } from '../src/template10.mjs';
 import { renderPlc, renderWarranty } from '../src/template4.mjs';
 import { renderDiagnostics } from '../src/template11.mjs';
 import { renderMonitoring } from '../src/template7.mjs';
+import { renderDirection, RS_DIR_PATHS } from '../src/rs.mjs';
 import { renderTeam, renderService } from '../src/template8.mjs';
 import { renderLpHub, renderLpService, renderLpCity, LP_SLUGS, LP_CITIES } from '../src/template9.mjs';
 import { createTeam, listTeam, feedbackSummary, listFeedbackPublic } from './team.mjs';
@@ -44,6 +45,8 @@ const PRIORITIES = ['critical', 'high', 'normal', 'low'];
 seed();
 seedErrorCodes();
 seedCourses2();
+// 24-bosqich: eski brend nomi bazada saqlangan bo'lsa, yangisiga o'tkaziladi (admin keyin xohlagancha o'zgartiradi)
+if (getSetting('brand', '') === 'Texnika Servis') setSetting('brand', 'RoboSoz');
 const firstPw = ensureAdminPassword();
 if (firstPw) console.log(`\n  ADMIN PAROL (bir marta ko'rsatiladi, saqlab qo'ying): ${firstPw}\n  Kirish: /admin\n`);
 
@@ -67,7 +70,7 @@ const SETTING_KEYS = ['brand', 'engineerName', 'phone', 'whatsapp', 'telegram', 
   'diag_on', 'diag_table', 'diag_urgent_on', 'diag_remote', 'diag_round', 'diag_cities', 'parts_on'];
 const DIAG_FLAGS = ['parts_on', 'diag_credit', 'diag_on', 'diag_table', 'diag_urgent_on', 'diag_remote'];
 const EXTRA_KEYS = SETTING_KEYS.slice(11);
-const HOME_SECTIONS = ['why', 'directions', 'monitoring', 'training', 'team', 'trust'];
+const HOME_SECTIONS = ['directions', 'process', 'tools', 'trust', 'team'];
 let BOT_USERNAME = '';
 let heroOf = () => '';
 function cfg() {
@@ -211,6 +214,7 @@ function routePage(req, res, p) {
   let mm;
   if (p === '/') return html(res, renderHome(lang, t, c, { portfolio: listPortfolio(), courses: listCourses(), errors: topErrors(10), reviews: reviews.listPublic(3), reviewSummary: reviews.summary(), team: listTeam(), feedback: feedbackSummary(), feedbackPublic: listFeedbackPublic(3) }, VER));
   if (ops.page(req, res, lang, p, t, c)) return;
+  if (RS_DIR_PATHS[p] && t.rs) return html(res, renderDirection(lang, t, c, RS_DIR_PATHS[p], VER));
   if (p === '/monitoring/') return html(res, renderMonitoring(lang, t, c, VER));
   if (p === '/robots/') return html(res, renderService(lang, t, c, 'robots', VER));
   if (p === '/documents/') return html(res, renderService(lang, t, c, 'docs', VER));
@@ -250,7 +254,7 @@ function routePage(req, res, p) {
 
 function sitemap(res) {
   const c = cfg();
-  const subs = ['', 'services/', ...LP_SLUGS.map((x) => `services/${x}/`), ...LP_CITIES.map((x) => `services/city/${x}/`), 'academy/', 'monitoring/', 'robots/', 'documents/', 'team/', 'plc/', 'warranty/', ...(cfg().diag.on ? ['diagnostics/'] : []), 'support/', 'portfolio/', 'videos/', 'manuals/', 'track/', ...ops.sitemapPaths(), ...listPortfolio().filter((p) => !p.sample).map((p) => `portfolio/${p.slug}/`), ...listCourses().map((x) => `academy/${x.slug}/`)];
+  const subs = ['', 'services/', ...LP_SLUGS.map((x) => `services/${x}/`), ...LP_CITIES.map((x) => `services/city/${x}/`), 'academy/', 'monitoring/', 'robots/', 'sensors/', 'error-proofing/', 'training/', 'documents/', 'team/', 'plc/', 'warranty/', ...(cfg().diag.on ? ['diagnostics/'] : []), 'support/', 'portfolio/', 'videos/', 'manuals/', 'track/', ...ops.sitemapPaths(), ...listPortfolio().filter((p) => !p.sample).map((p) => `portfolio/${p.slug}/`), ...listCourses().map((x) => `academy/${x.slug}/`)];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${subs.flatMap((s) => LANGS.map((l) => `  <url><loc>${esc(c.domain + pageUrl(l, s))}</loc><lastmod>${now().slice(0, 10)}</lastmod>${LANGS.map((a) => `<xhtml:link rel="alternate" hreflang="${a}" href="${esc(c.domain + pageUrl(a, s))}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${esc(c.domain + pageUrl('uz', s))}"/></url>`)).join('\n')}\n</urlset>\n`;
   send(res, 200, xml, MIME['.xml'], { 'Cache-Control': 'public, max-age=3600' });
 }
@@ -852,7 +856,7 @@ const server = http.createServer((req, res) => {
 });
 server.headersTimeout = 20_000;
 server.requestTimeout = 120_000;
-server.listen(PORT, () => console.log(`Texnika Servis: http://localhost:${PORT}  (AI: ${aiEnabled() ? 'yoqilgan' : 'o‘chiq'}, Telegram: ${tgEnabled() ? 'yoqilgan' : 'o‘chiq'}${PROD ? ', production' : ''})`));
+server.listen(PORT, () => console.log(`RoboSoz: http://localhost:${PORT}  (AI: ${aiEnabled() ? 'yoqilgan' : 'o‘chiq'}, Telegram: ${tgEnabled() ? 'yoqilgan' : 'o‘chiq'}${PROD ? ', production' : ''})`));
 // Telegram /holat buyrug'i uchun webhook: TELEGRAM_WEBHOOK_SECRET va PUBLIC_URL berilsa avtomatik ulanadi
 if (tgEnabled() && process.env.TELEGRAM_WEBHOOK_SECRET && process.env.PUBLIC_URL) {
   setWebhook(`${process.env.PUBLIC_URL.replace(/\/+$/, '')}/api/tg/${process.env.TELEGRAM_WEBHOOK_SECRET}`, process.env.TELEGRAM_WEBHOOK_SECRET)

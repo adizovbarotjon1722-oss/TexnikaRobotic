@@ -65,7 +65,7 @@ export function homeDowntime(t, lang) {
 }
 
 /* ---------- PLC chiroqlari bo'yicha tashxis ---------- */
-function ledTool(t, lang, mode) {
+export function ledTool(t, lang, mode, href) {
   const p = t.plc; const l = p.led;
   const rows = [['power', l.power, ['off', 'on'], 'on', 'led-g'], ['run', l.run, ['off', 'on', 'blink'], 'on', 'led-g'], ['err', l.err, ['off', 'on', 'blink'], 'off', 'led-r'], ['bus', l.bus, ['off', 'on', 'blink'], 'off', 'led-r'], ['maint', l.maint, ['off', 'on', 'blink'], 'off', 'led-y']];
   const panel = `<svg class="lt-panel" viewBox="0 0 120 190" aria-hidden="true" focusable="false"><rect class="pm-box" x="10" y="6" width="100" height="178" rx="5"/><path class="pm-ln" d="M10 28h100M10 160h100"/><text class="slb" x="18" y="21">CPU</text>${rows.map(([k, , , def, cls], i) => `<circle class="led ${cls} lt-l st-${def}" id="lt-${k}" cx="28" cy="${48 + i * 24}" r="5"/><text class="slb s" x="40" y="${52 + i * 24}">${esc(k.toUpperCase())}</text>`).join('')}<rect class="pm-ln" x="70" y="166" width="30" height="12" rx="2"/></svg>`;
@@ -74,7 +74,7 @@ function ledTool(t, lang, mode) {
     <form class="led-tool reveal" id="led-tool" data-off="${esc(l.off)}">
       ${panel}
       <div class="lt-rows">${rows.map(([k, label, opts, def]) => `<fieldset class="lt-row"><legend>${esc(label)}</legend><div class="seg">${opts.map((o) => `<label><input type="radio" name="lt-${k}" value="${o}"${o === def ? ' checked' : ''}><span>${esc(l[o])}</span></label>`).join('')}</div></fieldset>`).join('')}</div>
-      <div class="lt-res" aria-live="polite"><p class="eyebrow">${esc(l.result)}</p><h3 id="lt-t">${esc(p.results.ok.t)}</h3><p id="lt-x">${esc(p.results.ok.x)}</p><ol id="lt-s">${p.results.ok.s.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><a class="btn btn-primary" href="${mode === 'preview' ? '#contact' : '#plc-form'}" data-ev="led_send">${icon('camera')}${esc(l.send)}</a><small>${esc(l.note)}</small></div>
+      <div class="lt-res" aria-live="polite"><p class="eyebrow">${esc(l.result)}</p><h3 id="lt-t">${esc(p.results.ok.t)}</h3><p id="lt-x">${esc(p.results.ok.x)}</p><ol id="lt-s">${p.results.ok.s.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><a class="btn btn-primary" href="${href || (mode === 'preview' ? '#contact' : '#plc-form')}" data-ev="led_send">${icon('camera')}${esc(l.send)}</a><small>${esc(l.note)}</small></div>
     </form>
     ${jsonScript('led-data', p.results)}
   </div></section>`;

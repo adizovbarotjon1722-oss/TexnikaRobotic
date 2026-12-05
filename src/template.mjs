@@ -8,6 +8,7 @@ import { homePlc, homeWarranty, homeDowntime } from './template4.mjs';
 import { megaMenu, homeSupport, homeQuality } from './template5.mjs';
 import { homeMonitoring } from './template7.mjs';
 import { home2 } from './template8.mjs';
+import { rsHeader, rsFooter, rsHome } from './rs.mjs';
 
 export { LANGS };
 export const langPrefix = (l) => (l === 'uz' ? '' : `/${l}`);
@@ -102,6 +103,7 @@ export function coverSvg(p) {
 /* ---------- Umumiy qismlar ---------- */
 
 function header(t, lang, sub, mode, cfg) {
+  if (mode !== 'preview' && t.rs) return rsHeader(t, lang, sub, cfg);
   const home = url(lang, '');
   const nav = [
     [url(lang, 'academy/'), t.v2.nav.training, 'academy/'],
@@ -153,6 +155,7 @@ function actionBar(t, lang, cfg, sub) {
 }
 
 function footer(t, lang, cfg, mode, sub = null) {
+  if (mode !== 'preview' && t.rs) return rsFooter(t, lang, cfg, sub);
   const home = mode === 'preview' ? '' : url(lang, '');
   const year = cfg.lastUpdated.slice(0, 4);
   return `${sub === '' ? '' : `
@@ -574,14 +577,14 @@ ${keywords ? `<meta name="keywords" content="${esc(keywords)}">` : ''}
 <meta name="author" content="${esc(cfg.engineerName)}">
 <meta name="format-detection" content="telephone=no">
 ${cfg.googleVerify ? `<meta name="google-site-verification" content="${esc(cfg.googleVerify)}">` : ''}${cfg.yandexVerify ? `<meta name="yandex-verification" content="${esc(cfg.yandexVerify)}">` : ''}
-<meta name="theme-color" content="#0f151c" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0e10" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f2ed" media="(prefers-color-scheme: light)">
 ${noindex ? '' : ogAndAlt(lang, cfg, sub, title, description)}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/assets/fonts/ibm-plex-sans-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/onest-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/style.css?v=${assetVer}">
 <script src="/assets/js/app.js?v=${assetVer}" defer></script>
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
@@ -598,12 +601,12 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(
 
 function orgLd(lang, t, cfg) {
   const org = cfg.domain + '/#org';
-  const services = [...t.services.items, ...t.extra.items];
+  const services = t.rs ? t.rs.dirs.map((d) => ({ title: d.name, text: d.short })) : [...t.services.items, ...t.extra.items];
   return {
     '@type': 'ProfessionalService', '@id': org, name: cfg.brand, url: cfg.domain + '/', logo: cfg.domain + '/assets/img/logo.png', image: cfg.domain + '/assets/img/og.png',
     description: t.meta.description, ...(realEmail(cfg) ? { email: cfg.email } : {}), ...(cfg.phoneOpen ? { telephone: cfg.phone.replace(/\s/g, '') } : {}), priceRange: '$$',
     address: { '@type': 'PostalAddress', addressLocality: cfg.city[lang], addressCountry: cfg.country }, areaServed: [{ '@type': 'Country', name: 'Uzbekistan' }, ...['Tashkent', 'Samarkand', 'Andijan', 'Fergana', 'Namangan', 'Navoiy', 'Bukhara', 'Karshi', 'Nukus'].map((n) => ({ '@type': 'City', name: n }))],
-    knowsAbout: ['PLC service', 'PLC repair', 'Industrial equipment maintenance', 'Industrial robot repair', 'ABB robots', 'KUKA robots', 'Siemens S7', 'SCADA', 'Variable frequency drive repair', 'Servo drive repair', 'CNC machine repair'],
+    knowsAbout: ['ABB robot programming', 'KUKA robot programming', 'RAPID', 'KRL', 'PLC troubleshooting', 'Siemens S7', 'Industrial sensors', 'IO-Link', 'Equipment monitoring', 'Industrial AI', 'Error proofing', 'Poka-yoke', 'Staff training'],
     openingHours: cfg.workHours, knowsLanguage: ['uz', 'ru', 'en'], founder: { '@type': 'Person', name: cfg.engineerName, jobTitle: 'Engineer' },
     ...(tgUser(cfg) ? { sameAs: [`https://t.me/${tgUser(cfg)}`] } : {}),
     contactPoint: { '@type': 'ContactPoint', ...(realEmail(cfg) ? { email: cfg.email } : { url: cfg.domain + url(lang, '') + '#contact' }), contactType: 'customer service', availableLanguage: ['Uzbek', 'Russian', 'English'] },
@@ -618,10 +621,11 @@ export function renderHome(lang, t, cfg, data, assetVer) {
   const pageUrl = cfg.domain + url(lang, '');
   const jsonLd = { '@context': 'https://schema.org', '@graph': [
     orgLd(lang, t, cfg),
-    { '@type': 'WebSite', '@id': cfg.domain + '/#site', url: cfg.domain + '/', name: cfg.brand, inLanguage: LANGS, publisher: { '@id': cfg.domain + '/#org' } },
-    { '@type': 'WebPage', '@id': pageUrl + '#page', url: pageUrl, name: t.v2.metaTitle, inLanguage: lang, isPartOf: { '@id': cfg.domain + '/#site' }, about: { '@id': cfg.domain + '/#org' } }
+    { '@type': 'WebSite', '@id': cfg.domain + '/#site', url: cfg.domain + '/', name: cfg.brand, alternateName: cfg.brand.replace(/(?<=[a-z])(?=[A-Z])/g, ' '), inLanguage: LANGS, publisher: { '@id': cfg.domain + '/#org' } },
+    { '@type': 'WebPage', '@id': pageUrl + '#page', url: pageUrl, name: t.rs?.home.metaTitle || t.v2.metaTitle, inLanguage: lang, isPartOf: { '@id': cfg.domain + '/#site' }, about: { '@id': cfg.domain + '/#org' } }
   ] };
-  return layout({ lang, t, cfg, sub: '', title: t.v2.metaTitle, description: t.v2.metaDesc, keywords: t.meta.keywords, body: home2(t, lang, cfg, data), jsonLd, assetVer });
+  const rh = t.rs?.home;
+  return layout({ lang, t, cfg, sub: '', title: rh ? rh.metaTitle : t.v2.metaTitle, description: rh ? rh.metaDesc : t.v2.metaDesc, keywords: rh ? rh.kw : t.meta.keywords, body: rh ? rsHome(t, lang, cfg, data) : home2(t, lang, cfg, data), jsonLd, assetVer });
 }
 
 export function renderPortfolioList(lang, t, cfg, items, assetVer) {
@@ -671,7 +675,7 @@ export function render404(lang, t, cfg, assetVer) {
 export function renderPreview(cfg, textsByLang, data, css, js) {
   const inner = (l) => header(textsByLang[l], l, '', 'preview', cfg) + home(textsByLang[l], l, cfg, data, 'preview') + footer(textsByLang[l], l, cfg, 'preview');
   const tpls = LANGS.map((l) => `<template id="tpl-${l}" data-title="${esc(textsByLang[l].meta.title)}">${inner(l)}</template>`).join('\n');
-  return `<title>Texnika Servis</title>
+  return `<title>RoboSoz</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

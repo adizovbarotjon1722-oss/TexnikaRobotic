@@ -83,8 +83,8 @@ try {
     ok(mf.shortcuts?.some((x) => x.url === '/admin/'), 'ilova: admin panel yorlig‘i'); }
   const st = await (await get('/admin/api/stats?days=7', { Cookie: cookie })).json();
   ok(st.totals.requests === 1, 'analitika');
-  ok((await post('/admin/api/texts', { lang: 'en', key: 'v3.hero.h1', value: 'Selftest heading' }, { Cookie: cookie })).status === 403, 'CSRF tokensiz rad etiladi');
-  ok((await post('/admin/api/texts', { lang: 'en', key: 'v3.hero.h1', value: 'Selftest heading' }, { Cookie: cookie, 'X-CSRF': csrf })).status === 200, 'matn tahrirlandi');
+  ok((await post('/admin/api/texts', { lang: 'en', key: 'rs.home.h1a', value: 'Selftest heading' }, { Cookie: cookie })).status === 403, 'CSRF tokensiz rad etiladi');
+  ok((await post('/admin/api/texts', { lang: 'en', key: 'rs.home.h1a', value: 'Selftest heading' }, { Cookie: cookie, 'X-CSRF': csrf })).status === 200, 'matn tahrirlandi');
   ok((await (await get('/en/')).text()).includes('Selftest heading'), 'tahrir saytda ko‘rinadi');
   const list = await (await get('/admin/api/requests', { Cookie: cookie })).json();
   ok((await post(`/admin/api/requests/${list[0].id}`, { status: 'scheduled', note: 'Tomorrow 10:00' }, { Cookie: cookie, 'X-CSRF': csrf })).status === 200, 'ariza holati yangilandi');
@@ -240,10 +240,10 @@ try {
   ok((nr.contact?.phone || '').includes('707'), 'Mini App: ariza yuborilgach raqam');
   // 5-bosqich: PLC, kafolat
   const plcHtml = await (await get('/plc/')).text();
-  ok(plcHtml.includes('id="led-tool"') && plcHtml.includes('id="led-data"') && (plcHtml.match(/class="fault reveal"/g) || []).length === 8 && plcHtml.includes('"@type":"Service"'), 'PLC sahifasi: 8 ta nosozlik rasmi, LED tashxis, Service schema');
-  ok(!/style="/.test(plcHtml) && plcHtml.includes('class="plc-scene"'), 'PLC sahifasi: inline style yo‘q, PLC sahnasi bor');
+  ok(plcHtml.includes('id="led-tool"') && plcHtml.includes('id="led-data"') && plcHtml.includes('class="rs-tbl"') && plcHtml.includes('"@type":"Service"') && plcHtml.includes('"FAQPage"'), 'PLC sahifasi: nosozliklar jadvali, LED tashxis, Service schema');
+  ok(!/style="/.test(plcHtml) && plcHtml.includes('D2'), 'PLC sahifasi: inline style yo‘q, yo‘nalish kodi bor');
   const homeHtml = await (await get('/')).text();
-  ok(['id="services"', 'id="monitoring"', 'id="training"', 'id="trust"', 'hero-video', 'href="/warranty/"'].every((x) => homeHtml.includes(x)), 'bosh sahifa: yo‘nalishlar, monitoring, o‘qitish, ishonch va video');
+  ok(['id="services"', 'id="process"', 'id="trust"', 'id="contact"', 'class="rs-log"', 'href="/warranty/"', 'href="/monitoring/"', 'href="/training/"'].every((x) => homeHtml.includes(x)), 'bosh sahifa: yo‘nalishlar, ish tartibi, ishonch va jurnal');
   ok((await (await get('/sitemap.xml')).text()).includes('/ru/plc/'), 'sitemap: PLC va kafolat sahifalari');
   ok((await (await get(`/api/warranty/${cr.code}`)).json()).status === 'not_done', 'kafolat: tugallanmagan ish');
   ok((await get('/api/warranty/TX-0000-0000')).status === 404, 'kafolat: noma’lum raqam');
@@ -284,7 +284,7 @@ try {
   // 6-bosqich: bo'limlar, qo'llab-quvvatlash, sahnalar
   for (const p of ['/support/', '/ru/support/', '/en/support/']) { const r = await get(p); ok(r.status === 200 && (await r.text()).includes('id="remote"'), `qo‘llab-quvvatlash sahifasi ${p}`); }
   const h6 = await (await get('/')).text();
-  ok(['class="mega"', 'hero-robot.mp4', 'href="/support/"', 'href="/robots/"', 'href="/team/"'].every((x) => h6.includes(x)) && !/style="/.test(h6), 'bosh sahifa: menyu, video, yangi bo‘limlarga havolalar');
+  ok(['class="mega rs-tools"', 'href="/sensors/"', 'href="/error-proofing/"', 'href="/robots/"', 'href="/team/"'].every((x) => h6.includes(x)) && !h6.includes('hero-robot.mp4') && !/style="/.test(h6), 'bosh sahifa: menyu, video, yangi bo‘limlarga havolalar');
   ok((await (await get('/sitemap.xml')).text()).includes('/en/support/'), 'sitemap: qo‘llab-quvvatlash');
   // 12-bosqich: akkauntlar, parolni tiklash, video qo'llanmalar, dars videosi
   const wait = (ms = 300) => new Promise((r) => setTimeout(r, ms));
@@ -365,23 +365,23 @@ try {
   ok(hr.status === 206 && (await fetch(`${B}/media/hero/${u1.name}`)).status === 404, 'bosh video: faqat tanlangan video ochiq beriladi');
   ok((await post('/admin/api/hero', { file: 'x'.repeat(24) + '.mp4' }, A)).status === 400, 'bosh video: noma’lum fayl rad etiladi');
   await post('/admin/api/hero', { file: '', pos: 'top' }, A);
-  ok((await (await get('/')).text()).includes('hero-robot.mp4') && (await fetch(`${B}/media/hero/${u3.name}`)).status === 404, 'bosh video: standart videoga qaytdi, eski fayl o‘chirildi');
+  ok((await (await get('/')).text()).includes('class="rs-log"') && (await fetch(`${B}/media/hero/${u3.name}`)).status === 404, 'bosh video: standart videoga qaytdi, eski fayl o‘chirildi');
   // 14-bosqich: PLC monitoring sahifasi va kalit so'zlar
-  for (const [pre, word] of [['', 'PLC monitoring'], ['/ru', 'Мониторинг ПЛК'], ['/en', 'PLC monitoring']]) {
+  for (const [pre, word] of [['', 'sun’iy intellekt'], ['/ru', 'искусственным интеллектом'], ['/en', 'artificial intelligence']]) {
     const r = await get(`${pre}/monitoring/`);
     const mh = await r.text();
-    ok(r.status === 200 && mh.includes(word) && mh.includes('"FAQPage"') && mh.includes('id="mon-form"') && mh.includes('name="keywords"') && !/style="/.test(mh), `monitoring: ${pre || '/uz'} sahifa ochiladi`);
+    ok(r.status === 200 && mh.includes(word) && mh.includes('"FAQPage"') && mh.includes('id="contact"') && mh.includes('id="dt-form"') && mh.includes('name="keywords"') && !/style="/.test(mh), `monitoring: ${pre || '/uz'} sahifa ochiladi`);
   }
   const hm = await (await get('/')).text();
-  ok(hm.includes('id="monitoring"') && hm.includes('href="/monitoring/"') && /name="keywords" content="[^"]*SCADA/.test(hm), 'monitoring: bosh sahifa bloki, menyu va kalit so‘zlar');
+  ok(hm.includes('href="/monitoring/"') && /name="keywords" content="[^"]*SCADA/.test(hm), 'monitoring: bosh sahifa bloki, menyu va kalit so‘zlar');
   ok((await (await get('/sitemap.xml')).text()).includes('/monitoring/'), 'monitoring: sitemap’da bor');
   // 15-bosqich: SEO sarlavha, bo‘limlarni yashirish, yangi hujjat turlari
-  ok(/<h1[^>]*><span class="h1k">PLC servis/.test(hm) && /<title>PLC servis/.test(hm), 'SEO: sarlavha va H1 da “PLC servis”');
-  ok((await post('/admin/api/sections', { hidden: ['training', 'yomon'] }, A)).status === 200, 'bo‘limlar: saqlandi');
+  ok(/<h1[^>]*><span class="rs-h1k">[^<]*PLC/.test(hm) && /<title>[^<]*KUKA[^<]*PLC/.test(hm), 'SEO: sarlavha va H1 da robot va PLC servisi');
+  ok((await post('/admin/api/sections', { hidden: ['process', 'yomon'] }, A)).status === 200, 'bo‘limlar: saqlandi');
   const hm2 = await (await get('/')).text();
-  ok(!hm2.includes('id="training"') && hm2.includes('id="trust"') && hm2.includes('id="contact"'), 'bo‘limlar: yashirilgan bo‘lim chiqmaydi');
+  ok(!hm2.includes('id="process"') && hm2.includes('id="trust"') && hm2.includes('id="contact"'), 'bo‘limlar: yashirilgan bo‘lim chiqmaydi');
   await post('/admin/api/sections', { hidden: [] }, A);
-  ok((await (await get('/')).text()).includes('id="training"'), 'bo‘limlar: qayta ko‘rsatildi');
+  ok((await (await get('/')).text()).includes('id="process"'), 'bo‘limlar: qayta ko‘rsatildi');
   const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
   ok((await post('/admin/api/doc-assets', { sign: 'javascript:alert(1)' }, A)).status === 400, 'imzo: faqat rasm qabul qilinadi');
   ok((await post('/admin/api/doc-assets', { sign: png, stamp: png }, A)).status === 200, 'imzo va muhr saqlandi');
@@ -392,14 +392,14 @@ try {
   const rp = await (await get(`/doc/${rdoc.token}/`)).text();
   ok(rp.includes('Servis hisoboti') && rp.includes('Kabel uzilgan') && rp.includes('1 125 000') && rp.includes('Bir million bir yuz yigirma besh ming so‘m') && rp.includes('class="doc-stamp"') && !/style="/.test(rp), 'servis hisoboti sahifasi: chegirma, summa so‘z bilan, muhr');
   // 16-bosqich: yangi tuzilma, Ustalar, baholash
-  for (const [pth, word] of [['/robots/', 'RAPID'], ['/ru/documents/', 'журнал'], ['/en/team/', 'Engineers'], ['/en/', 'Ask for a price']]) {
+  for (const [pth, word] of [['/robots/', 'RAPID'], ['/ru/documents/', 'журнал'], ['/en/team/', 'Engineers'], ['/en/', 'KUKA'], ['/sensors/', 'IO-Link'], ['/ru/error-proofing/', 'poka-yoke'], ['/en/training/', 'KRL']]) {
     const r = await get(pth); const x = await r.text();
     ok(r.status === 200 && x.includes(word) && !/style="/.test(x), `yangi sahifa ${pth}`);
   }
   ok((await (await get('/sitemap.xml')).text()).includes('/ru/robots/'), 'sitemap: yangi sahifalar');
   ok((await post('/api/callback', { phone: '12', lang: 'uz' })).status === 400, 'qayta qo‘ng‘iroq: noto‘g‘ri raqam rad etiladi');
   { const r = await post('/api/callback', { phone: '+998 90 111 22 33', urgent: true, lang: 'ru' }); const d = await r.json(); ok(r.status === 201 && /^TX-/.test(d.code), 'qayta qo‘ng‘iroq: ariza yaratildi'); }
-  { const hm = await (await get('/')).text(); ok(hm.includes('id="cb-form"') && hm.includes('class="m-bar"') && hm.includes('cat-table'), 'bosh sahifa: qo‘ng‘iroq formasi, katalog va mobil panel'); }
+  { const hm = await (await get('/')).text(); ok(hm.includes('id="cb-form"') && hm.includes('class="m-bar"'), 'bosh sahifa: qo‘ng‘iroq formasi va mobil panel'); }
   { const r = await get('/services/siemens-s7-plc-repair/'); const h = await r.text(); ok(r.status === 200 && h.includes('lpx-ladder') && h.includes('"FAQPage"') && h.includes('id="lead-form"'), 'xizmat sahifasi: sxema, FAQ belgisi va ariza formasi'); }
   { const r = await get('/ru/services/city/samarqand/'); const h = await r.text(); ok(r.status === 200 && h.includes('Самарканд') && !/\{c\}/.test(h) && h.includes('lpx-map'), 'shahar sahifasi: nom to‘ldirilgan, xarita bor'); }
   { ok((await get('/services/nope/')).status === 404 && (await get('/services/')).status === 200, 'xizmatlar hubi bor, noto‘g‘ri manzil 404'); }

@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Texnika Servis: sanoat robotlari va uskunalari servisi sayti (server, admin panel, AI tashxis, akademiya)",
+  "description": "RoboSoz: ABB va KUKA robotlari, PLC va sensorlar servisi sayti (server, admin panel, AI tashxis, akademiya)",
   "engines": {
     "node": ">=22.13"
   },

@@ -115,7 +115,7 @@
     try { ME = await api('/me'); CSRF = ME.csrf; } catch { return showLogin(); }
     clear(root);
     const nav = h('nav', { class: 'side', 'aria-label': 'Bo‘limlar' },
-      h('a', { class: 'side-logo', href: '/', title: 'Saytni ochish', target: '_blank', rel: 'noopener' }, logo(), h('span', { text: 'Texnika Servis' })),
+      h('a', { class: 'side-logo', href: '/', title: 'Saytni ochish', target: '_blank', rel: 'noopener' }, logo(), h('span', { text: 'RoboSoz' })),
       h('div', { class: 'side-nav' }, TABS.map(([k, label, d]) => {
         const b = h('button', { type: 'button', class: 'side-btn', 'data-tab': k, onclick: () => go(k) },
           s('svg', { viewBox: '0 0 24 24', width: '18', height: '18', 'aria-hidden': 'true' }, s('path', { d, fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })),
@@ -1357,7 +1357,7 @@
 
   // Bosh sahifadagi bo‘limlarni yashirish yoki qayta ko‘rsatish
   async function sectionsCard() {
-    const SECS = [['why', 'Sayt nima uchun kerak (kimga, foyda, solishtirish)'], ['directions', 'To‘rt yo‘nalish kartalari'], ['monitoring', 'Avtomatik monitoring'], ['training', 'O‘qitish (kurslar)'], ['team', 'Ustalar va bajarilgan ishlar'], ['trust', 'Kafolat va baholash']];
+    const SECS = [['directions', 'Olti yo‘nalish kartalari'], ['process', 'Ish tartibi (5 qadam) va FIX / PREVENT / TEACH'], ['tools', 'Bepul vositalar'], ['trust', 'Kafolat, baholar va izohlar'], ['team', 'Muhandislar']];
     let st; try { st = await api('/sections'); } catch (e) { return h('div', { class: 'card' }, h('p', { class: 'err', text: errText(e) })); }
     const hid = new Set(st.hidden || []);
     const boxes = SECS.map(([k, l]) => [k, h('input', { type: 'checkbox', checked: !hid.has(k) }), l]);

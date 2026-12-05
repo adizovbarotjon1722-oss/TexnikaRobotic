@@ -50,7 +50,7 @@ async function sendSms(phone, text) {
 async function sendMail(to, subject, text) {
   const r = await fetch(`${MAILAPI}/v3/smtp/email`, {
     method: 'POST', headers: { 'api-key': process.env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
-    body: JSON.stringify({ sender: { email: process.env.MAIL_FROM, name: process.env.MAIL_FROM_NAME || 'Texnika Servis' }, to: [{ email: to }], subject, textContent: text }),
+    body: JSON.stringify({ sender: { email: process.env.MAIL_FROM, name: process.env.MAIL_FROM_NAME || 'RoboSoz' }, to: [{ email: to }], subject, textContent: text }),
     signal: AbortSignal.timeout(15000)
   });
   if (!r.ok) throw new Error(`brevo ${r.status} ${(await r.text().catch(() => '')).slice(0, 160)}`);

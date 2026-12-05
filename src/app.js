@@ -1,4 +1,4 @@
-/* Texnika Servis: sayt skripti.
+/* RoboSoz: sayt skripti.
    innerHTML ishlatilmaydi; dars matni faqat "lesson" Trusted Types siyosati orqali qo'yiladi (server uni xavfsiz markdowndan yaratadi). */
 (function () {
   'use strict';
